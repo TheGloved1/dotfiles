@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SESSION_FILE="/usr/share/wayland-sessions/niri.desktop"
+WORKING_EXEC="dbus-run-session niri --session"
+STOCK_EXEC="niri-session"
+
+usage() {
+  cat <<'EOF'
+Usage: fix-niri-session [command] [args]
+
+Commands:
+  status                 Show current Exec and available backups
+  apply [exec]           Backup and set Exec in niri.desktop
+                         Default exec: "dbus-run-session niri --session"
+                         Examples:
+                           fix-niri-session apply
+                           fix-niri-session apply "niri --session"
+                           fix-niri-session apply "niri-session"
+  restore <backup-file>  Restore niri.desktop from a backup file
+  help                   Show this help
+
+Notes:
+  - Modifying /usr/share/wayland-sessions/niri.desktop requires root; this script uses pkexec.
+  - A timestamped backup is created before apply/restore changes.
+EOF
+}
+
+require_pkexec() {
+  if ! command -v pkexec >/dev/null 2>&1; then
+    echo "Error: pkexec not found. Install/configure polkit or edit the file manually as root." >&2
+    exit 1
+  fi
+}
+
+current_exec() {
+  if [[ -f "$SESSION_FILE" ]]; then
+    grep '^Exec=' "$SESSION_FILE" | head -n1 | cut -d= -f2- || true
+  fi
+}
+
+cmd_status() {
+  echo "File: $SESSION_FILE"
+  if [[ -f "$SESSION_FILE" ]]; then
+    echo "Current Exec: $(current_exec)"
+    echo
+    echo "Contents:"
+    sed -n '1,120p' "$SESSION_FILE"
+  else
+    echo "Current: (missing)"
+  fi
+  echo
+  echo "Backups:"
+  ls -1t "${SESSION_FILE}.bak."* 2>/dev/null || echo "  (none found)"
+}
+
+cmd_apply() {
+  local exec_line="${1:-$WORKING_EXEC}"
+  require_pkexec
+
+  if [[ ! -f "$SESSION_FILE" ]]; then
+    echo "Error: $SESSION_FILE not found." >&2
+    exit 1
+  fi
+
+  local ts backup tmp
+  ts="$(date +%Y%m%d%H%M%S)"
+  backup="${SESSION_FILE}.bak.${ts}"
+  tmp="$(mktemp)"
+
+  # Create updated desktop file content
+  awk -v exec_line="$exec_line" '
+    BEGIN { replaced=0 }
+    /^Exec=/ { print "Exec=" exec_line; replaced=1; next }
+    { print }
+    END { if (!replaced) print "Exec=" exec_line }
+  ' "$SESSION_FILE" > "$tmp"
+
+  echo "Session file: $SESSION_FILE"
+  echo "Current Exec:  $(current_exec)"
+  echo "New Exec:      $exec_line"
+  echo "Backup:        $backup"
+  echo
+
+  pkexec bash -c '
+    set -euo pipefail
+    session_file="$1"; backup="$2"; tmp="$3"
+    cp -a "$session_file" "$backup"
+    install -m 0644 "$tmp" "$session_file"
+  ' bash "$SESSION_FILE" "$backup" "$tmp"
+
+  rm -f "$tmp"
+
+  echo "Updated."
+  echo
+  echo "Result:"
+  grep '^Exec=' "$SESSION_FILE" || true
+}
+
+cmd_restore() {
+  local backup="${1:-}"
+  require_pkexec
+
+  if [[ -z "$backup" ]]; then
+    echo "Error: restore requires a backup file path." >&2
+    usage
+    exit 1
+  fi
+  if [[ ! -f "$backup" ]]; then
+    echo "Error: backup not found: $backup" >&2
+    exit 1
+  fi
+  if [[ ! -f "$SESSION_FILE" ]]; then
+    echo "Error: $SESSION_FILE not found." >&2
+    exit 1
+  fi
+
+  local ts prerestore
+  ts="$(date +%Y%m%d%H%M%S)"
+  prerestore="${SESSION_FILE}.pre-restore.${ts}"
+
+  echo "Restoring: $backup"
+  echo "Over:      $SESSION_FILE"
+  echo "Safety backup: $prerestore"
+  echo
+
+  pkexec bash -c '
+    set -euo pipefail
+    session_file="$1"; backup="$2"; prerestore="$3"
+    cp -a "$session_file" "$prerestore"
+    install -m 0644 "$backup" "$session_file"
+  ' bash "$SESSION_FILE" "$backup" "$prerestore"
+
+  echo "Restored."
+  echo "Current Exec: $(current_exec)"
+}
+
+main() {
+  local cmd="${1:-apply}"
+  case "$cmd" in
+    status)
+      cmd_status
+      ;;
+    apply)
+      shift || true
+      cmd_apply "${1:-$WORKING_EXEC}"
+      ;;
+    restore)
+      shift || true
+      cmd_restore "${1:-}"
+      ;;
+    help|-h|--help)
+      usage
+      ;;
+    *)
+      # Allow passing Exec string directly: fix-niri-session "niri --session"
+      if [[ "$cmd" == *" "* || "$cmd" == niri* || "$cmd" == dbus-run-session* ]]; then
+        cmd_apply "$cmd"
+      else
+        echo "Unknown command: $cmd" >&2
+        usage
+        exit 1
+      fi
+      ;;
+  esac
+}
+
+main "$@"
