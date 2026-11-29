@@ -1,3 +1,7 @@
+xwayland-satellite {
+    off
+}
+
 blur {
     passes 2
     offset 2.0

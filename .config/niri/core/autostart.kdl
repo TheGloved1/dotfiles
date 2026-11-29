@@ -10,6 +10,8 @@ spawn-sh-at-startup "pm2 resurrect 2>/dev/null &"
 spawn-sh-at-startup "mkdir -p ~/.config/xdg-desktop-portal && cp /usr/share/xdg-desktop-portal/niri-portals.conf ~/.config/xdg-desktop-portal/niri-portals.conf"
 spawn-at-startup "nm-applet"
 spawn-at-startup "blueman-applet"
+spawn-at-startup "/home/gloves/.config/niri/scripts/xwayland-satellite-watch.sh"
+
 prefer-no-csd
 
 hotkey-overlay {
@@ -18,8 +20,5 @@ hotkey-overlay {
 
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d-%H-%M-%S.png"
 
-xwayland-satellite {
-    path "xwayland-satellite"
-}
 
 
