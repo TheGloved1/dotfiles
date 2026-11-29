@@ -2,7 +2,7 @@
 @define-color window_bg_color rgba(27, 27, 27, 1.00);
 @define-color window_fg_color rgba(245, 245, 245, 1.00);
 
-@define-color view_bg_color rgba(39, 39, 39, 1.00);
+@define-color view_bg_color rgba(42, 39, 63, 1.00);
 @define-color view_fg_color rgba(255, 255, 255, 1.00);
 
 @define-color headerbar_bg_color rgba(27, 27, 27, 1.00);
@@ -10,10 +10,10 @@
 @define-color headerbar_border_color_color rgba(71, 71, 71, 1.00);
 @define-color headerbar_backdrop_color rgba(27, 27, 27, 1.00);
 
-@define-color sidebar_bg_color rgba(39, 39, 39, 1.00);
+@define-color sidebar_bg_color rgba(42, 39, 63, 1.00);
 @define-color sidebar_fg_color rgba(255, 255, 255, 1.00);
 @define-color sidebar_shade_color rgba(0, 0, 0, 0.08);
-@define-color sidebar_backdrop_color rgba(56, 56, 56, 1.00);
+@define-color sidebar_backdrop_color rgba(59, 56, 78, 1.00);
 
 @define-color secondary_sidebar_bg_color rgba(52, 52, 52, 1.00);
 @define-color secondary_sidebar_fg_color rgba(255, 255, 255, 1.00);
@@ -26,7 +26,7 @@
 @define-color thumbnail_bg_color rgba(46, 46, 46, 1.00);
 @define-color thumbnail_fg_color rgba(255, 255, 255, 1.00);
 
-@define-color dialog_bg_color rgba(39, 39, 39, 1.00);
+@define-color dialog_bg_color rgba(42, 39, 63, 1.00);
 @define-color dialog_fg_color rgba(255, 255, 255, 1.00);
 
 @define-color popover_bg_color rgba(46, 46, 46, 1.00);
