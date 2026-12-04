@@ -56,8 +56,9 @@ _dot_detect_type() {
   fi
 }
 
-# stage all given files, group-commit, prompt push
+# stage all given files, group-commit, prompt push unless requested otherwise
 _dot_commit_and_push() {
+  local always_push="${1:-0}"
   local staged_files=(${(f)"$(yadm diff --cached --name-only 2>/dev/null)"})
 
   if [[ ${#staged_files} -eq 0 ]]; then
@@ -66,10 +67,14 @@ _dot_commit_and_push() {
     ahead=$(yadm rev-list --count @{upstream}..HEAD 2>/dev/null)
     if [[ "$ahead" =~ ^[0-9]+$ ]] && (( ahead > 0 )); then
       echo "You have $ahead unpushed commit(s)"
-      echo "Push to remote? [Y/n]"
-      read -r "REPLY? > "
-      if [[ -z "$REPLY" || "$REPLY" =~ ^[yY]$ ]]; then
+      if (( always_push )); then
         yadm push
+      else
+        echo "Push to remote? [Y/n]"
+        read -r "REPLY? > "
+        if [[ -z "$REPLY" || "$REPLY" =~ ^[yY]$ ]]; then
+          yadm push
+        fi
       fi
     fi
     return 0
@@ -93,10 +98,14 @@ _dot_commit_and_push() {
     yadm commit -m "$ctype($k): update $k"
   done
 
-  echo "Push to remote? [Y/n]"
-  read -r "REPLY? > "
-  if [[ -z "$REPLY" || "$REPLY" =~ ^[yY]$ ]]; then
+  if (( always_push )); then
     yadm push
+  else
+    echo "Push to remote? [Y/n]"
+    read -r "REPLY? > "
+    if [[ -z "$REPLY" || "$REPLY" =~ ^[yY]$ ]]; then
+      yadm push
+    fi
   fi
 }
 
@@ -166,6 +175,12 @@ _dot_list_paths() {
 
 # yadm wrapper — selective add, commit, optional push
 dot() {
+  local always_push=0
+  if [[ "$1" == "--push" || "$1" == "-p" ]]; then
+    always_push=1
+    shift
+  fi
+
   local subcmd="${1:-}"
   shift 2>/dev/null || true
 
@@ -209,10 +224,14 @@ dot() {
       done
       ;;
     p|push)
-      echo "Push to remote? [Y/n]"
-      read -r "REPLY? > "
-      if [[ -z "$REPLY" || "$REPLY" =~ ^[yY]$ ]]; then
+      if (( always_push )); then
         yadm push "$@"
+      else
+        echo "Push to remote? [Y/n]"
+        read -r "REPLY? > "
+        if [[ -z "$REPLY" || "$REPLY" =~ ^[yY]$ ]]; then
+          yadm push "$@"
+        fi
       fi
       ;;
     pf|push-force)
@@ -267,14 +286,14 @@ dot() {
         return 0
       fi
       yadm add -- "${files[@]}"
-      _dot_commit_and_push
+      _dot_commit_and_push "$always_push"
       ;;
     "")
       local -a saved
       saved=($(_dot_load_paths))
       if (( ${#saved} )); then
         yadm add -- "${saved[@]}"
-        _dot_commit_and_push
+        _dot_commit_and_push "$always_push"
       else
         yadm status -s
       fi
@@ -291,7 +310,7 @@ dot() {
 
         yadm add "$subcmd" "$@"
 
-        _dot_commit_and_push
+        _dot_commit_and_push "$always_push"
       else
         yadm "$subcmd" "$@"
       fi
