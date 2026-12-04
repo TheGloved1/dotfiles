@@ -1,5 +1,5 @@
 xwayland-satellite {
-    off
+    // off // Manual xwayland-satellite setup disabled; using niri's built-in integration.
 }
 
 blur {

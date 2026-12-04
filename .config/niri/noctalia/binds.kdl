@@ -63,6 +63,7 @@ binds {
     MOD+ALT+V hotkey-overlay-title="Discord Voice" { spawn-sh "noctalia msg panel-toggle raycursive/discord-voice:panel"; }
     MOD+SHIFT+E hotkey-overlay-title="Quick settings" { spawn-sh "/home/gloves/.config/niri/scripts/quick-settings.sh"; }
     MOD+CTRL+S hotkey-overlay-title="Screenshare block toggle" { spawn-sh "/home/gloves/.config/niri/scripts/dynamic-rules.sh --window --screencast"; }
+    MOD+CTRL+SHIFT+W hotkey-overlay-title="Save window-workspace map" { spawn-sh "/home/gloves/.config/niri/scripts/dynamic-rules.sh --save-workspaces"; }
     MOD+Z hotkey-overlay-title="Noctalia Settings" { spawn-sh "noctalia msg settings-toggle"; }
     MOD+slash hotkey-overlay-title="Keybindings" { spawn-sh "noctalia msg panel-toggle gloves/keybind-cheatsheet:cheatsheet"; }
 

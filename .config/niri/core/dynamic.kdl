@@ -14,3 +14,23 @@ window-rule {
     match app-id="vortex"
     block-out-from "screencast"
 }
+window-rule {
+    match app-id="steam"
+    open-on-workspace "3"
+}
+window-rule {
+    match app-id="zen"
+    open-on-workspace "2"
+}
+window-rule {
+    match app-id="discord"
+    open-on-workspace "1"
+}
+window-rule {
+    match app-id="EpicGamesLauncher"
+    open-on-workspace "3"
+}
+window-rule {
+    match app-id="com.t3tools.T3Code"
+    open-on-workspace "4"
+}

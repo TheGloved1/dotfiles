@@ -3,7 +3,7 @@ environment {
     VISUAL "nvim"
     TERMINAL "kitty"
     // FILE_MANAGER "yazi"
-    FILE_MANAGER "nautilus"
+    FILE_MANAGER "luciole"
     // FILE_MANAGER "thunar"
     // FILE_MANAGER "pcmanfm"
 }

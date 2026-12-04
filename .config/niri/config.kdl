@@ -3,6 +3,7 @@ include "core/defaults.kdl"
 include "core/input.kdl"
 include "core/rules.kdl"
 include "core/misc.kdl"
+include "core/saved-workspaces.kdl" optional=true
 include "core/dynamic.kdl" optional=true
 include "core/animation.kdl"
 include "core/autostart.kdl"
