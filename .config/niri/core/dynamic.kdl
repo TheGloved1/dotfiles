@@ -15,6 +15,10 @@ window-rule {
     block-out-from "screencast"
 }
 window-rule {
+    match app-id="discord"
+    block-out-from "screencast"
+}
+window-rule {
     match app-id="steam"
     open-on-workspace "3"
 }
