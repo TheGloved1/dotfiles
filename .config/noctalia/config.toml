@@ -765,7 +765,7 @@ enabled = false
 type = "noctalia/screen_recorder:recorder"
 
 [widget.screenshot]
-enabled = false
+enabled = true
 
 [widget.sysmon]
 glyph = "tool"
