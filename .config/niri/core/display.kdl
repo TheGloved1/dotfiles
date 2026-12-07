@@ -18,20 +18,3 @@ output "HDMI-A-1" {
     // normal, 90, 180, 270, flipped, flipped-90, flipped-180 and flipped-270.
     // transform "normal"
 }
-
-// Virtual Sunshine streaming output (kernel DRM connector, toggled on demand).
-// Keep off by default; sunshine-niri-virtual-display create/remove toggles it.
-output "DP-1" {
-    off
-    mode "1920x1080@60.000"
-    position x=1920 y=0
-    scale 1
-}
-
-// vkms virtual output (no-reboot fallback, available when vkms module is loaded).
-output "Virtual-1" {
-    off
-    mode "1920x1080@60.000"
-    position x=1920 y=0
-    scale 1
-}
