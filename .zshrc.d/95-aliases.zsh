@@ -2,7 +2,9 @@
 alias exe='chmod +x'
 alias ff="fastfetch"
 alias oc="opencode"
-alias config="cd $HOME/.config/$1"
+config() {
+  builtin cd "$HOME/.config/$1"
+}
 alias c='config'
 alias n='nvim'
 alias niriconf="cd $HOME/.config/niri; nvim"
