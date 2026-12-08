@@ -1,0 +1,213 @@
+# Purpose: keyboard and mouse bindings.
+
+# Keybinds
+
+[keybinds]
+# Each key is a keyboard chord such as `Mod+Return`, a bare key such as
+# `Print`, or a chord containing `Wheel*`. `Mod` means `[general].mod_key`.
+# A binding value may be a direct action string or a table with:
+#   `action`/`release`: action to run on press/release;
+#   `repeat`: allow held-key repetition (boolean, default true);
+#   `allow_when_locked`: permit the bind while locked (boolean);
+#   `allow_when_inhibited`: keep it available during shortcut inhibition
+#   (boolean); and `cooldown_ms`: suppress repeats for 0–3600000 ms.
+# Action values are Umbriel actions from the official action reference; the
+# `spawn <command>` values below execute shell commands in the session.
+
+# Applications
+# Application-launch bindings use `spawn <command>` or a compositor action;
+# `repeat = false` makes one-shot launchers fire once per press.
+"Mod+Return" = { action = "spawn kitty", repeat = false }
+"Mod+B" = { action = "spawn xdg-open https://", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
+"Ctrl+Shift+Escape" = { action = "spawn kitty -e btop", repeat = false }
+"Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
+# Noctalia panels and tools
+# These `spawn noctalia msg ...` actions send Noctalia IPC commands; they are
+# one-shot because each table sets `repeat = false`.
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Shift+Space" = { action = "spawn noctalia msg panel-toggle control-center home", repeat = false }
+"Mod+C" = { action = "spawn noctalia msg panel-toggle control-center calendar", repeat = false }
+"Mod+Shift+Slash" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all toggle", repeat = false }
+"Mod+P" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all colorPicker", repeat = false }
+"Mod+A" = { action = "spawn noctalia msg window-switcher", repeat = false }
+"Mod+Ctrl+Q" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Ctrl+Alt+Delete" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Ctrl+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+T" = { action = "spawn noctalia msg settings-open theme", repeat = false }
+"Mod+N" = { action = "spawn noctalia msg panel-toggle control-center notifications", repeat = false }
+"Mod+W" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+Shift+W" = { action = "spawn noctalia msg panel-toggle noctalia/wallhaven:browser", repeat = false }
+"Mod+Alt+E" = { action = "spawn noctalia msg panel-toggle launcher /emo", repeat = false }
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+Alt+V" = { action = "spawn noctalia msg panel-toggle raycursive/discord-voice:panel", repeat = false }
+"Mod+Z" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+
+# Screenshots, OCR, recording, and screencasting
+# Screenshot actions select the built-in Noctalia capture mode; plugin actions
+# pass through to the named Noctalia plugin service.
+"Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Shift+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+"Ctrl+Shift+Print" = { action = "spawn noctalia msg screenshot-fullscreen all", repeat = false }
+"Mod+Print" = { action = "spawn noctalia msg screenshot-fullscreen pick", repeat = false }
+"Mod+Shift+Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+# Capture through Noctalia's built-in screenshot IPC. The shell screenshot
+# pipe still delivers the finished path to Screenshot Actions for its menu/OCR.
+"Alt+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+S" = { action = "spawn noctalia msg panel-toggle gloves/screenshot-actions:history", repeat = false }
+"Mod+Shift+C" = { action = "spawn noctalia msg panel-toggle gloves/video-browser:browser", repeat = false }
+"Mod+Shift+O" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all ocr", repeat = false }
+"Ctrl+Alt+R" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all start", repeat = false }
+"Mod+Alt+R" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all start-fullscreen", repeat = false }
+"Mod+Shift+Alt+R" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all stop", repeat = false }
+"Mod+Shift+R" = { action = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-save", repeat = false }
+"Mod+Shift+Ctrl+R" = { action = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-toggle", repeat = false }
+
+# Overview and window state
+# These are built-in window/overview actions; the boolean table form prevents
+# accidental repetition for destructive or toggle actions.
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Shift+Q" = { action = "window-kill", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+D" = { action = "window-toggle-floating", repeat = false }
+"Mod+Ctrl+Space" = { action = "window-toggle-floating", repeat = false }
+# Umbriel-native replacements for the former Niri per-window scripts are
+# bound below and live under ~/.config/umbriel/scripts/.
+
+# Focus and navigation
+# Direct action strings focus adjacent columns/windows, outputs, or columns;
+# arrows and H/J/K/L are intentional aliases.
+"Mod+Left" = "window-focus-left"
+"Mod+H" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+L" = "window-focus-right"
+"Mod+Up" = "window-focus-or-workspace-up"
+"Mod+K" = "window-focus-or-workspace-up"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Ctrl+Shift+Left" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+Right" = "column-move-to-output-right"
+"Mod+Ctrl+Shift+Up" = "column-move-to-output-up"
+"Mod+Ctrl+Shift+Down" = "column-move-to-output-down"
+
+# Move, swap, consume, and resize
+# Movement actions operate on windows/columns; `window-*extent` amounts are
+# signed fractions, while `cycle-*extent` uses `[layout].extent_presets`.
+"Mod+Shift+H" = "window-swap-left"
+"Mod+Shift+L" = "window-swap-right"
+"Mod+Shift+J" = "window-move-or-workspace-down"
+"Mod+Shift+K" = "window-move-or-workspace-up"
+"Mod+Alt+H" = "window-consume-or-expel-left"
+"Mod+Alt+L" = "window-consume-or-expel-right"
+"Mod+Alt+J" = "window-move-down"
+"Mod+Alt+K" = "window-move-up"
+"Mod+Alt+Left" = "window-swap-left"
+"Mod+Alt+Right" = "window-swap-right"
+"Mod+Alt+Up" = "window-move-up"
+"Mod+Alt+Down" = "window-move-down"
+"Mod+Shift+Comma" = "column-move-left"
+"Mod+Shift+Period" = "column-move-right"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+"Mod+Alt+Comma" = "window-swap-left"
+"Mod+Alt+Period" = "window-swap-right"
+"Mod+Ctrl+F" = "window-set-primary-extent 0.5"
+"Mod+Ctrl+H" = "window-modify-primary-extent -0.1"
+"Mod+Ctrl+L" = "window-modify-primary-extent +0.1"
+"Mod+Ctrl+K" = "window-modify-secondary-extent -0.1"
+"Mod+Ctrl+J" = "window-modify-secondary-extent +0.1"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Ctrl+R" = "window-cycle-secondary-extent"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+"Mod+G" = { action = "column-toggle-tabbed", repeat = false }
+
+# Workspace navigation and movement
+# Wheel actions use `cooldown_ms = 150` to avoid firing multiple transitions
+# from one physical scroll burst. Numbered actions use one-based positions.
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+"Mod+Ctrl+Shift+J" = "workspace-move-down"
+"Mod+Ctrl+Shift+K" = "workspace-move-up"
+
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+0" = "workspace-switch 10"
+"Mod+Shift+1" = "column-move-to-workspace 1"
+"Mod+Shift+2" = "column-move-to-workspace 2"
+"Mod+Shift+3" = "column-move-to-workspace 3"
+"Mod+Shift+4" = "column-move-to-workspace 4"
+"Mod+Shift+5" = "column-move-to-workspace 5"
+"Mod+Shift+6" = "column-move-to-workspace 6"
+"Mod+Shift+7" = "column-move-to-workspace 7"
+"Mod+Shift+8" = "column-move-to-workspace 8"
+"Mod+Shift+9" = "column-move-to-workspace 9"
+"Mod+Shift+0" = "column-move-to-workspace 10"
+
+# Screencast target controls. Umbriel's set/follow actions replace Niri's
+# dynamic-cast IPC and do not require a picker script.
+# `screencast-follow-window` follows the focused window, `screencast-set-window`
+# captures the focused window as a fixed target, and `screencast-clear` removes
+# the current target.
+"Mod+Alt+C" = "screencast-follow-window"
+"Mod+Ctrl+C" = "screencast-set-window"
+"Mod+Alt+X" = "screencast-clear"
+
+# Media, audio, brightness, and session controls
+# Hardware-key bindings are explicitly allowed while locked only for the
+# listed safe media/brightness/session actions; `spawn` runs the command.
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", allow_when_locked = true }
+"Alt+XF86AudioRaiseVolume" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+", allow_when_locked = true }
+"Alt+XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86AudioStop" = { action = "spawn noctalia msg media stop", allow_when_locked = true, repeat = false }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"XF86Sleep" = { action = "spawn systemctl suspend", allow_when_locked = true, repeat = false }
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Mod+Ctrl+Shift+E" = { action = "session-quit", repeat = false }
+"Mod+Ctrl+S" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --window --screencast", repeat = false }
+"Mod+Ctrl+Shift+W" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --save-workspaces", repeat = false }
+"Mod+Shift+E" = { action = "spawn /home/gloves/.config/umbriel/scripts/quick-settings.sh", repeat = false }
+"Mod+Ctrl+M" = { action = "spawn /home/gloves/.config/umbriel/scripts/toggle-window-mute.sh", repeat = false }
+"Mod+Ctrl+O" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --toggle-opacity", repeat = false }
+
+# ==============================================================================
+

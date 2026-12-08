@@ -1,0 +1,93 @@
+# Purpose: session startup and exported environment.
+
+# Session and environment
+
+[general]
+# `autostart` is a string array of commands run once when the session starts;
+# changing it requires an Umbriel restart. Each command is launched as written.
+autostart = [
+    # Start the keyring before Noctalia so its encrypted storage is available.
+    "sh -c 'gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1; dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP; systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP; exec noctalia --daemon'",
+    "sh -c 'gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3; gsettings set org.gnome.desktop.interface cursor-theme BreezeX-RosePine-Linux; gsettings set org.gnome.desktop.interface cursor-size 24'",
+    "sh -c 'wl-paste --type text --watch cliphist store 2>/dev/null & wl-paste --type image --watch cliphist store 2>/dev/null &'",
+    "sh -c 'pm2 resurrect 2>/dev/null &'",
+    "nm-applet",
+    "blueman-applet"
+]
+# `mod_key` selects the modifier represented by `Mod` in keybinds.
+# Accepted values: `Super`, `Alt`, `Ctrl`, or `Shift`.
+mod_key = "Super"
+# `xwayland` lazily starts Xwayland for X11 clients. Boolean; restart required.
+xwayland = true
+# X11 primary monitor, matched case-insensitively by connector or monitor
+# identity. Empty means Umbriel leaves external primary selection unmanaged.
+xwayland_primary_output = "HDMI-A-1"
+# `xwayland_xsettings` publishes the Umbriel scale and cursor theme through
+# XSETTINGS. Boolean; disable only if another XSETTINGS manager owns it.
+xwayland_xsettings = true
+# Wait for GPU completion on composed NVIDIA outputs without explicit sync.
+# Boolean; disabling may reduce stutter but can reintroduce flicker.
+nvidia_sync_workaround = true
+# Show Umbriel's keybind cheatsheet at startup. Boolean.
+show_cheatsheet = true
+# Allow application activation requests to focus/reveal their target. Boolean.
+focus_on_activate = true
+# Attach modal dialogs to their parent window and route input with the parent.
+# Boolean.
+attach_modal_dialogs = true
+# Honor maximize requests made while an application is opening. Boolean.
+honor_restored_maximize = false
+
+[environment]
+# Every entry here is a string environment variable exported to Umbriel and
+# commands it starts. Names must be valid environment names; these values take
+# effect after restart. Umbriel-owned display/session variables are not allowed.
+# `EDITOR`: preferred editor for programs that consult it.
+EDITOR = "nvim"
+# `VISUAL`: full-screen/editor override used by programs that prefer it.
+VISUAL = "nvim"
+# `TERMINAL`: terminal emulator command used by programs that consult it.
+TERMINAL = "kitty"
+# Force Clutter/GTK rendering through Wayland.
+CLUTTER_BACKEND = "wayland"
+# Select qt6ct as the Qt platform-theme plugin for Qt applications.
+QT_QPA_PLATFORMTHEME = "qt6ct"
+# Select qt6ct for Qt 6 specifically.
+QT_QPA_PLATFORMTHEME_QT6 = "qt6ct"
+# Let Qt automatically use the compositor's screen scale; `1` is enabled.
+QT_AUTO_SCREEN_SCALE_FACTOR = "1"
+# Prevent Qt Wayland clients from drawing their own server-side decoration.
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
+# Explicit Qt scale multiplier; `1` means no extra scaling.
+QT_SCALE_FACTOR = "1"
+# GTK scale multiplier; `1` means no extra scaling.
+GDK_SCALE = "1"
+# Prefer Wayland backends in Mozilla applications.
+MOZ_ENABLE_WAYLAND = "1"
+# Prefer Wayland/Ozone in Electron applications; `wayland` selects that backend.
+ELECTRON_OZONE_PLATFORM_HINT = "wayland"
+# Select Wayland for SDL applications; SDL2/SDL3 accept this variable.
+SDL_VIDEODRIVER = "wayland"
+# Enable Discord's Wayland path.
+DISCORD_ENABLE_WAYLAND = "1"
+# Enable Discord's Ozone backend.
+DISCORD_USE_OZONE = "1"
+# SteamVR runtime manifest used by OpenXR/SteamVR clients.
+XR_RUNTIME_JSON = "/home/gloves/.steam/steam/steamapps/common/SteamVR/steamxr_linux64.json"
+# Cursor theme and logical size exported to clients.
+XCURSOR_THEME = "BreezeX-RosePine-Linux"
+XCURSOR_SIZE = "24"
+# NVIDIA VA-API driver selection.
+LIBVA_DRIVER_NAME = "nvidia"
+# Tell GLX that NVIDIA is the selected vendor.
+__GLX_VENDOR_LIBRARY_NAME = "nvidia"
+# NVIDIA driver presentation backend.
+NVD_BACKEND = "direct"
+# GTK rendering backend; `ngl` selects the modern GL renderer.
+GSK_RENDERER = "ngl"
+
+# Umbriel owns XDG_CURRENT_DESKTOP, XDG_SESSION_DESKTOP, XDG_SESSION_TYPE,
+# DISPLAY, and WAYLAND_DISPLAY. They are intentionally not duplicated here.
+
+# ==============================================================================
+

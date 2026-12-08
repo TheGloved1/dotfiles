@@ -1,0 +1,157 @@
+# Purpose: layer-surface integration plus static window placement, appearance, and behavior rules.
+
+# Purpose: Noctalia layer-surface integration.
+
+# Noctalia layer integration
+
+# Noctalia surfaces manage their own translucency; do not blur them again.
+[[layer_rule]]
+# `match.namespace` is a regular expression; anchors make it exact. Layer
+# rules match layer-shell namespaces and later matching rules win.
+match.namespace = "^noctalia"
+# Enable/disable blur for the layer surface. Boolean.
+blur = false
+# Apply the blur choice to descendant XDG popups too. Boolean.
+blur_popups = false
+
+# ==============================================================================
+
+# ============================================================================
+# Static window rules
+
+# Purpose: static window placement, appearance, and behavior rules.
+
+# Window rules
+# Every `[[window_rule]]` contributes settings to matching windows; later rules
+# win when they set the same key. `match.*` values are regular expressions
+# (or booleans/enums for state selectors). `default_*` placement keys apply
+# when a window opens; appearance/behavior keys follow the window on reload.
+
+# Match the old global Niri rule: subtle opacity, rounded corners, and blur.
+[[window_rule]]
+# Surface opacity, from fully transparent `0.0` to opaque `1.0`.
+opacity = 0.95
+# Corner radius in logical pixels, 0–100.
+corner_radius = 12
+# Blur behind the window. Boolean.
+blur = true
+# Also blur descendant popups. Boolean.
+blur_popups = true
+
+# Noctalia itself is a floating shell window.
+[[window_rule]]
+# `match.app_id` is an ECMAScript-style regex; `^`/`$` make this exact.
+match.app_id = '^dev[.]noctalia[.]Noctalia$'
+# Force the matching window to float. Boolean.
+default_floating = true
+# Initial floating size in logical pixels.
+default_floating_size_px = { width = 1020, height = 900 }
+
+# Picture-in-picture and common utility dialogs.
+[[window_rule]]
+# Match the window title with a regex.
+match.title = '^(Picture-in-Picture|Picture in picture)$'
+# Open matching windows floating. Boolean.
+default_floating = true
+# Do not open matching windows maximized. Boolean.
+default_maximize = false
+# Initial floating position: x/y logical pixels and named anchor.
+# Accepted anchors include `top_left`, `top_right`, `bottom_left`,
+# `bottom_right`, `top`, `bottom`, `left`, `right`, and `center`.
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+[[window_rule]]
+# Match any listed utility app ID with one regular expression.
+match.app_id = '^(explorer[.]exe|pavucontrol|org[.]pulseaudio[.]pavucontrol|com[.]saivert[.]pwvucontrol|blueman-manager|nm-applet|nm-connection-editor|org[.]kde[.]polkit-kde-authentication-agent-1|mate-polkit|qalculate-gtk|mpv|com[.]github[.]rafostar[.]Clapper|Bitwarden|vrmonitor|org[.]cachyos[.]KernelManager|mainline-gtk|org[.]kde[.]kwalletmanager|nvidia-settings|org[.]cachyos[.]cachyos-pi|com[.]shellyorg[.]shelly|CachyOSHello|octopi.*|garuda-assistant|com[.]github[.]hyprmod|com[.]github[.]wwmm[.]easyeffects|nz[.]co[.]mega[.]megasync|io[.]github[.]amit9838[.]mousam|btrfs-assistant|timeshift-gtk|org[.]gnome[.]Calculator|thunar|AppImageLauncher|Ferdium|com[.]heroicgameslauncher[.]hgl)$'
+# Force every matched utility window to float.
+default_floating = true
+
+[[window_rule]]
+# Match one of these dialog titles with a regex.
+match.title = '^(Authentication Required|Save As|Add Folder to Workspace|Open Files)$'
+# Open matched dialogs floating. Boolean.
+default_floating = true
+
+[[window_rule]]
+# Match the exact folder-picker title.
+match.title = '^Select a folder$'
+# Float and size the picker in logical pixels.
+default_floating = true
+default_floating_size_px = { width = 900, height = 700 }
+
+[[window_rule]]
+# Match the exact voice-chat title.
+match.title = '^Restricted VC$'
+# Float and size the voice-chat window in logical pixels.
+default_floating = true
+default_floating_size_px = { width = 630, height = 370 }
+# Place it 15 logical pixels from the bottom-right anchor.
+default_position = { x = 15, y = 15, anchor = "bottom_right" }
+# Override the window opacity to 75% (`0.0`–`1.0`).
+opacity = 0.75
+# Disable blur for this rule. Boolean.
+blur = false
+
+[[window_rule]]
+# Match OBS's exact application ID.
+match.app_id = '^com[.]obsproject[.]Studio$'
+# Keep OBS tiled instead of floating. Boolean.
+default_floating = false
+
+[[window_rule]]
+# Match Heroic's exact application ID.
+match.app_id = '^com[.]heroicgameslauncher[.]hgl$'
+# Float Heroic. Boolean.
+default_floating = true
+
+[[window_rule]]
+# Match Steam notification toasts by app ID and title.
+match.app_id = '^steam$'
+match.title = '^notificationtoasts_[0-9]+_desktop$'
+# Float the toast, place it at the bottom-right, do not focus it, and pin it
+# above ordinary windows. These are booleans plus a logical-pixel position.
+default_floating = true
+default_position = { x = 1, y = 1, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+# Guild Wars 2 is opaque and undecorated, matching the special Niri rule.
+[[window_rule]]
+# `match.app_id` accepts a string or string array; any matching regex is enough.
+match.app_id = ['^gw2-64[.]exe$', '^steam_app_1284210$']
+# Require the exact Guild Wars 2 title as a second selector.
+match.title = '^Guild Wars 2$'
+# Opaque, square, undecorated appearance: opacity 1.0, no blur/border/radius,
+# and no shadow. Boolean and numeric values are explicit overrides.
+opacity = 1.0
+blur = false
+border_width = 0
+corner_radius = 0
+shadow = false
+
+# Keep games and Steam windows tiled unless they explicitly request otherwise.
+[[window_rule]]
+# Match either gamescope or a Steam app ID with a regex.
+match.app_id = '^(gamescope|steam_app_[0-9]+)$'
+# Force tiling. Boolean.
+default_floating = false
+
+# Cast targets get the same Rose Pine red emphasis as the Niri config.
+[[window_rule]]
+# `match.is_cast_target` is a live boolean state selector for windows currently
+# captured by a window share or screenshot.
+match.is_cast_target = true
+# Focused/unfocused inner border colors; values are 8-digit RGBA hex colors.
+border_color_focused = "#F38BA8FF"
+border_color_unfocused = "#7D0D2DFF"
+# Enable a shadow for cast targets. Boolean.
+shadow = true
+
+# Give a lone tiled window the whole viewport. Umbriel removes this extent
+# when another tiled column appears and restores it when the workspace is lone.
+[[window_rule]]
+# `match.is_alone` is true when this is the only tiled window in its workspace.
+match.is_alone = true
+# Give the lone scrolling column the full viewport; accepted range is 0.1–4.0.
+default_scrolling_extent = 1.0
+

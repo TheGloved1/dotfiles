@@ -1,0 +1,95 @@
+# Purpose: compositor transition and drag-physics animation.
+
+# Animation
+
+[animation]
+# Master animation switch. Boolean.
+enabled = true
+# Niri's slowdown 1.5 and spring epsilon have no Umbriel equivalent; spring
+# events use `spring:<damping>,<stiffness>`; damping 1 has no overshoot and
+# higher stiffness settles faster. Curves may also be built-ins, cubic-Bezier
+# strings, or names registered under `[animation.beziers]`/`[animation.springs]`.
+curve = "spring:1,850"
+
+[animation.windows_in]
+# Animate window opening. Boolean.
+enabled = true
+# Per-event curve; same accepted curve forms as `[animation].curve`.
+curve = "spring:1,900"
+# Opening style: `popin`, `zoom`, `slide`, `fade`, or `none`.
+style = "fade"
+
+[animation.windows_out]
+# Animate window closing. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,1000"
+# Closing style: `fade`, `slide`, `popin`, or `zoom`.
+style = "fade"
+
+[animation.windows_move]
+# Animate window position/reflow changes. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,850"
+
+[animation.windows_resize]
+# Animate window size changes. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,850"
+
+[animation.windows_opacity]
+# Fade rule opacity and title-bar blur when focus changes. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,900"
+
+[animation.workspaces]
+# Animate workspace switching. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,900"
+# Workspace transition: `slide` or `reveal`.
+style = "slide"
+
+[animation.overview]
+# Animate overview/spread open and close. Boolean.
+enabled = true
+# Curve for the overview transition.
+curve = "spring:1,950"
+# Niri's horizontal-view-movement spring.
+# Curve for filmstrip movement after wheel, keyboard, or touchpad navigation.
+workspace_curve = "spring:1,800"
+
+# Wobbly windows while dragging.
+[animation.windows_drag]
+# Enable elastic drag physics. Boolean; requires `[animation].enabled = true`.
+physics = true
+# Sheet stiffness, 1.0–10000.0; higher is tighter/faster.
+stiffness = 40.0
+# Damping, 1.0–100.0; lower values wobble more.
+damping = 8.0
+# Pointer-to-sheet coupling, 0.0–10000.0.
+coupling = 140.0
+# Pointer response multiplier, 0.0–10.0.
+pointer_response = 1.3
+# Maximum elastic displacement in logical pixels, 1–4000.
+max_displacement_px = 150.0
+# Seconds of stillness before settling, 0.1–5.0.
+settle_after_pause_s = 0.25
+
+[animation.border]
+# Animate focused-border color changes. Boolean.
+enabled = true
+# Border-transition curve.
+curve = "spring:1,900"
+
+[animation.dialogs]
+# Animate the dim shade for attached modal dialogs. Boolean.
+enabled = true
+# Dialog-transition curve.
+curve = "spring:1,650"
+
+# ==============================================================================
+

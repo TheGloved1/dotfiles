@@ -1,0 +1,857 @@
+# Umbriel configuration for the Noctalia desktop
+#
+# This is the single hand-maintained Umbriel file. It consolidates the
+# compositor-facing parts of the old Niri core and Niri/Noctalia split while
+# including Noctalia's generated theme fragment and leaving Niri untouched.
+#
+# Validate before starting or reloading Umbriel:
+#   umbriel config validate -c ~/.config/umbriel/config.toml
+
+# Noctalia regenerates this theme fragment. Keep it optional so Umbriel can
+# start before Noctalia has produced it; Noctalia's include is applied last so
+# its generated theme remains authoritative.
+[include.optional]
+# `files` is a string array of paths to optional TOML fragments. Paths are
+# relative to this file (or may use `~`/environment variables); missing files
+# are ignored and watched, and later values/rules override or extend earlier
+# fragments. The current value keeps Noctalia's generated theme optional.
+files = ["noctalia.toml"]
+
+# ==============================================================================
+# Session and environment
+
+[general]
+# `autostart` is a string array of commands run once when the session starts;
+# changing it requires an Umbriel restart. Each command is launched as written.
+autostart = [
+    # Start the keyring before Noctalia so its encrypted storage is available.
+    "sh -c 'gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1; dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP; systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP; exec noctalia --daemon'",
+    "sh -c 'gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3; gsettings set org.gnome.desktop.interface cursor-theme BreezeX-RosePine-Linux; gsettings set org.gnome.desktop.interface cursor-size 24'",
+    "sh -c 'wl-paste --type text --watch cliphist store 2>/dev/null & wl-paste --type image --watch cliphist store 2>/dev/null &'",
+    "sh -c 'pm2 resurrect 2>/dev/null &'",
+    "nm-applet",
+    "blueman-applet"
+]
+# `mod_key` selects the modifier represented by `Mod` in keybinds.
+# Accepted values: `Super`, `Alt`, `Ctrl`, or `Shift`.
+mod_key = "Super"
+# `xwayland` lazily starts Xwayland for X11 clients. Boolean; restart required.
+xwayland = true
+# X11 primary monitor, matched case-insensitively by connector or monitor
+# identity. Empty means Umbriel leaves external primary selection unmanaged.
+xwayland_primary_output = "HDMI-A-1"
+# `xwayland_xsettings` publishes the Umbriel scale and cursor theme through
+# XSETTINGS. Boolean; disable only if another XSETTINGS manager owns it.
+xwayland_xsettings = true
+# Wait for GPU completion on composed NVIDIA outputs without explicit sync.
+# Boolean; disabling may reduce stutter but can reintroduce flicker.
+nvidia_sync_workaround = true
+# Show Umbriel's keybind cheatsheet at startup. Boolean.
+show_cheatsheet = true
+# Allow application activation requests to focus/reveal their target. Boolean.
+focus_on_activate = true
+# Attach modal dialogs to their parent window and route input with the parent.
+# Boolean.
+attach_modal_dialogs = true
+# Honor maximize requests made while an application is opening. Boolean.
+honor_restored_maximize = false
+
+[environment]
+# Every entry here is a string environment variable exported to Umbriel and
+# commands it starts. Names must be valid environment names; these values take
+# effect after restart. Umbriel-owned display/session variables are not allowed.
+# `EDITOR`: preferred editor for programs that consult it.
+EDITOR = "nvim"
+# `VISUAL`: full-screen/editor override used by programs that prefer it.
+VISUAL = "nvim"
+# `TERMINAL`: terminal emulator command used by programs that consult it.
+TERMINAL = "kitty"
+# Force Clutter/GTK rendering through Wayland.
+CLUTTER_BACKEND = "wayland"
+# Select qt6ct as the Qt platform-theme plugin for Qt applications.
+QT_QPA_PLATFORMTHEME = "qt6ct"
+# Select qt6ct for Qt 6 specifically.
+QT_QPA_PLATFORMTHEME_QT6 = "qt6ct"
+# Let Qt automatically use the compositor's screen scale; `1` is enabled.
+QT_AUTO_SCREEN_SCALE_FACTOR = "1"
+# Prevent Qt Wayland clients from drawing their own server-side decoration.
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
+# Explicit Qt scale multiplier; `1` means no extra scaling.
+QT_SCALE_FACTOR = "1"
+# GTK scale multiplier; `1` means no extra scaling.
+GDK_SCALE = "1"
+# Prefer Wayland backends in Mozilla applications.
+MOZ_ENABLE_WAYLAND = "1"
+# Prefer Wayland/Ozone in Electron applications; `wayland` selects that backend.
+ELECTRON_OZONE_PLATFORM_HINT = "wayland"
+# Select Wayland for SDL applications; SDL2/SDL3 accept this variable.
+SDL_VIDEODRIVER = "wayland"
+# Enable Discord's Wayland path.
+DISCORD_ENABLE_WAYLAND = "1"
+# Enable Discord's Ozone backend.
+DISCORD_USE_OZONE = "1"
+# SteamVR runtime manifest used by OpenXR/SteamVR clients.
+XR_RUNTIME_JSON = "/home/gloves/.steam/steam/steamapps/common/SteamVR/steamxr_linux64.json"
+# Cursor theme and logical size exported to clients.
+XCURSOR_THEME = "BreezeX-RosePine-Linux"
+XCURSOR_SIZE = "24"
+# NVIDIA VA-API driver selection.
+LIBVA_DRIVER_NAME = "nvidia"
+# Tell GLX that NVIDIA is the selected vendor.
+__GLX_VENDOR_LIBRARY_NAME = "nvidia"
+# NVIDIA driver presentation backend.
+NVD_BACKEND = "direct"
+# GTK rendering backend; `ngl` selects the modern GL renderer.
+GSK_RENDERER = "ngl"
+
+# Umbriel owns XDG_CURRENT_DESKTOP, XDG_SESSION_DESKTOP, XDG_SESSION_TYPE,
+# DISPLAY, and WAYLAND_DISPLAY. They are intentionally not duplicated here.
+
+# ==============================================================================
+# Output and workspaces
+
+[output."HDMI-A-1"]
+# `mode` is a resolution with optional refresh rate (`WIDTHxHEIGHT@HZ`), or
+# the documented keywords `highest_refresh`/`highest_resolution`.
+mode = "1920x1080@60"
+# Logical top-left output position as `[x, y]`.
+position = [0, 0]
+# Output scale, accepted from 0.25 through 4.0.
+scale = 1.0
+# Variable-refresh policy: `disabled`, `always`, `fullscreen`, or
+# `fullscreen_any`.
+vrr = "fullscreen"
+# Match Niri's persistent 1–4 workspaces plus dynamic anonymous workspaces.
+# `workspaces` accepts `dynamic`, `global`, an integer count, or a string array
+# of named workspaces. `dynamic` grows/shrinks and keeps a trailing empty slot.
+workspaces = "dynamic"
+# Minimum number of positions for a dynamic output; not used with fixed or
+# named inventories. The current floor is four.
+min_workspaces = 4
+
+# Keep the old optional streaming connectors disabled when they are present.
+[output."DP-1"]
+# `enabled` turns this connector on/off; false keeps the optional stream output
+# disabled. Accepted value: boolean.
+enabled = false
+# Preferred/custom mode (`WIDTHxHEIGHT@HZ`) for this output.
+mode = "1920x1080@60"
+# Logical top-left position `[x, y]`.
+position = [1920, 0]
+# Logical output scale, 0.25–4.0.
+scale = 1.0
+
+[output."Virtual-1"]
+# Keep this optional connector disabled; boolean.
+enabled = false
+# Requested virtual-output mode (`WIDTHxHEIGHT@HZ`).
+mode = "1920x1080@60"
+# Logical top-left position `[x, y]`.
+position = [1920, 0]
+# Logical output scale, 0.25–4.0.
+scale = 1.0
+
+[workspaces]
+# Return to the previous workspace when selecting the currently active one.
+# Boolean.
+back_and_forth = true
+# Keep a leading empty workspace on dynamic outputs. Boolean.
+empty_above = false
+
+# ==============================================================================
+# Input and pointer behavior
+
+[input.keyboard]
+# Delay before a held key begins repeating, in milliseconds (0–10000).
+repeat_delay = 350
+# Key repeat frequency, in repeats per second (0–1000).
+repeat_rate = 50
+# Toggle Num Lock during session initialization. Boolean.
+numlock_toggle = true
+
+[input.touchpad]
+# Enable tap-to-click. Boolean.
+tap = true
+# Make two-finger scrolling follow content direction. Boolean.
+natural_scroll = true
+# Suppress touchpad input while typing. Boolean.
+disable_while_typing = true
+# Pointer acceleration profile: `flat` or `adaptive`.
+accel_profile = "flat"
+# Touchpad sensitivity from -1.0 to 1.0; 0.0 is neutral.
+sensitivity = 0.0
+
+[input.mouse]
+# Pointer acceleration profile: `flat` or `adaptive`.
+accel_profile = "flat"
+# Mouse sensitivity from -1.0 to 1.0; 0.0 is neutral.
+sensitivity = 0.0
+# Scroll multiplier from 0.1 to 10.0; the current value slows scrolling.
+scroll_factor = 0.75
+
+[input.focus]
+# Focus policy: `off` (click/keybind only), `sloppy` (focus on entering a
+# window), or `always` (every pointer motion focuses the window underneath).
+follows_mouse = "sloppy"
+# Maximum layout scroll used to reveal a hovered window, measured in viewport
+# widths. The accepted range is 0.0–100.0.
+follows_mouse_max_scroll = 0.9
+# Raise a window when the pointer enters it. Boolean.
+hover_raises = true
+# Raise a window again when focus returns to it. Boolean.
+refocus_raises = true
+
+[input.cursor]
+# Cursor theme name; empty means use the desktop/default theme.
+theme = "BreezeX-RosePine-Linux"
+# Cursor size in logical pixels, 1–512.
+size = 24
+# Move the cursor with focus changes. Boolean.
+follows_focus = true
+# Keep the cursor visible while typing. Boolean.
+hide_when_typing = false
+# Delay before hiding after typing, in milliseconds (0–3600000).
+hide_timeout_ms = 10000
+
+# ==============================================================================
+# Layout and appearance
+
+[layout]
+# Layout engine: `scrolling`, `dwindle`, `master`, or `stacking`.
+mode = "scrolling"
+# Gap between tiled windows, in logical pixels (0–500).
+gap = 8
+# Fractions used by the primary-extent cycle; each value is 0.1–4.0.
+extent_presets = [0.333, 0.5, 0.667]
+# Maximize requests either the focused column (`column`) or to the layout
+# edges (`edges`).
+client_maximize = "column"
+
+[layout.scrolling]
+# Initial width of a new scrolling column, as a viewport fraction (0.1–4.0).
+default_extent_fraction = 0.5
+# Center a strip whose columns do not fill the viewport. Boolean.
+center_underfull_strip = true
+# Recenter on focus changes: `never`, `always`, or `on_overflow`.
+center_focused = "never"
+# Center the column selected from the overview. Boolean.
+center_on_overview_select = false
+# Scroll increment for scrolling layouts, in logical pixels (1–1000).
+scroll_step = 60
+
+[layout.tabs]
+# Initial display for new tab groups: `normal` or `tabbed`.
+default_display = "normal"
+# Insert new tabs at the `end` or immediately `after_active`.
+new_tab_position = "end"
+# Wrap focus at the first/last tab. Boolean.
+wrap_focus = true
+# Let scrolling over a tab group switch tabs. Boolean.
+scroll_switches_tabs = true
+# Close the clicked tab with middle mouse. Boolean.
+middle_click_closes = false
+
+[appearance]
+# Inner border width in logical pixels (0–100).
+border_width = 2
+# Outer border width in logical pixels (0–100).
+outer_border_width = 0
+# Window corner radius in logical pixels (0–100); 0 is square.
+corner_radius = 12
+# Ask clients to leave decorations to Umbriel; restart affected clients after
+# changing this. Boolean.
+prefer_no_csd = true
+# Draw fullscreen windows opaquely over the backdrop and ignore rule opacity.
+# Boolean.
+opaque_fullscreen = true
+
+[appearance.blur]
+# Master blur switch. Boolean.
+enabled = true
+# Number of blur passes (0–8).
+passes = 2
+# Blur radius in logical pixels (0–100).
+radius = 3
+# Noise overlay amount (0.0–1.0).
+noise = 0.02
+# Color saturation multiplier (0.0–2.0).
+saturation = 1.5
+# Reuse one cached wallpaper blur per output. Boolean.
+optimized = true
+# Honor application blur requests by default; window rules can override this.
+# Boolean.
+client_requests = true
+
+# Niri had no global shadow. Specific cast-target rules below opt in.
+[appearance.shadow]
+# Master switch for window shadows. Boolean.
+enabled = true
+
+# Replaces Niri's tab-indicator with Umbriel's compact indicator bar.
+[appearance.tab_bar]
+# Tab-bar presentation: `titles` or compact `indicator`.
+style = "indicator"
+# Tab-bar edge: `top`, `bottom`, `left`, or `right`.
+position = "right"
+# Bar thickness in logical pixels (2–400).
+height = 4
+# Gap between the tab bar and its surrounding content, -1 or 0–500.
+gap = 0
+# Padding inside the bar, 0–64.
+padding = 0
+# Gap between individual tabs, 0–64.
+tab_gap = 0
+# Tab indicator corner radius, -1 or 0–100.
+corner_radius = 24
+# Hide the bar when a column has one tab. Boolean.
+hide_when_single = false
+# Show the tab bar. Boolean.
+visible = true
+
+[overview]
+# Blur the desktop behind the overview. Boolean.
+background_blur = true
+# Show each workspace's wallpaper in its preview. Boolean.
+workspace_wallpaper = true
+# Show numbered shortcut badges. Boolean.
+shortcuts = true
+# Show window titles in previews. Boolean.
+titles = true
+# Show close buttons on preview windows. Boolean.
+close_buttons = true
+# Keys used for overview workspace shortcuts, in display order.
+shortcut_keys = "1234567890"
+# Overview zoom from 0.1 to 0.75; smaller values show more of the layout.
+zoom = 0.5
+
+[overview.spread]
+# Include every workspace in the spread overview. Boolean.
+all_workspaces = true
+# Include every output in the spread overview. Boolean.
+all_outputs = true
+
+[hot_corners.top_left]
+# Enable the top-left hot corner. Boolean; no action is configured here while
+# disabled.
+enabled = false
+
+# ==============================================================================
+# Animation
+
+[animation]
+# Master animation switch. Boolean.
+enabled = true
+# Niri's slowdown 1.5 and spring epsilon have no Umbriel equivalent; spring
+# events use `spring:<damping>,<stiffness>`; damping 1 has no overshoot and
+# higher stiffness settles faster. Curves may also be built-ins, cubic-Bezier
+# strings, or names registered under `[animation.beziers]`/`[animation.springs]`.
+curve = "spring:1,850"
+
+[animation.windows_in]
+# Animate window opening. Boolean.
+enabled = true
+# Per-event curve; same accepted curve forms as `[animation].curve`.
+curve = "spring:1,900"
+# Opening style: `popin`, `zoom`, `slide`, `fade`, or `none`.
+style = "fade"
+
+[animation.windows_out]
+# Animate window closing. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,1000"
+# Closing style: `fade`, `slide`, `popin`, or `zoom`.
+style = "fade"
+
+[animation.windows_move]
+# Animate window position/reflow changes. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,850"
+
+[animation.windows_resize]
+# Animate window size changes. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,850"
+
+[animation.windows_opacity]
+# Fade rule opacity and title-bar blur when focus changes. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,900"
+
+[animation.workspaces]
+# Animate workspace switching. Boolean.
+enabled = true
+# Per-event curve.
+curve = "spring:1,900"
+# Workspace transition: `slide` or `reveal`.
+style = "slide"
+
+[animation.overview]
+# Animate overview/spread open and close. Boolean.
+enabled = true
+# Curve for the overview transition.
+curve = "spring:1,950"
+# Niri's horizontal-view-movement spring.
+# Curve for filmstrip movement after wheel, keyboard, or touchpad navigation.
+workspace_curve = "spring:1,800"
+
+# Wobbly windows while dragging.
+[animation.windows_drag]
+# Enable elastic drag physics. Boolean; requires `[animation].enabled = true`.
+physics = true
+# Sheet stiffness, 1.0–10000.0; higher is tighter/faster.
+stiffness = 40.0
+# Damping, 1.0–100.0; lower values wobble more.
+damping = 8.0
+# Pointer-to-sheet coupling, 0.0–10000.0.
+coupling = 140.0
+# Pointer response multiplier, 0.0–10.0.
+pointer_response = 1.3
+# Maximum elastic displacement in logical pixels, 1–4000.
+max_displacement_px = 150.0
+# Seconds of stillness before settling, 0.1–5.0.
+settle_after_pause_s = 0.25
+
+[animation.border]
+# Animate focused-border color changes. Boolean.
+enabled = true
+# Border-transition curve.
+curve = "spring:1,900"
+
+[animation.dialogs]
+# Animate the dim shade for attached modal dialogs. Boolean.
+enabled = true
+# Dialog-transition curve.
+curve = "spring:1,650"
+
+# ==============================================================================
+# Noctalia layer integration
+
+# Noctalia surfaces manage their own translucency; do not blur them again.
+[[layer_rule]]
+# `match.namespace` is a regular expression; anchors make it exact. Layer
+# rules match layer-shell namespaces and later matching rules win.
+match.namespace = "^noctalia"
+# Enable/disable blur for the layer surface. Boolean.
+blur = false
+# Apply the blur choice to descendant XDG popups too. Boolean.
+blur_popups = false
+
+# ==============================================================================
+# Keybinds
+
+[keybinds]
+# Each key is a keyboard chord such as `Mod+Return`, a bare key such as
+# `Print`, or a chord containing `Wheel*`. `Mod` means `[general].mod_key`.
+# A binding value may be a direct action string or a table with:
+#   `action`/`release`: action to run on press/release;
+#   `repeat`: allow held-key repetition (boolean, default true);
+#   `allow_when_locked`: permit the bind while locked (boolean);
+#   `allow_when_inhibited`: keep it available during shortcut inhibition
+#   (boolean); and `cooldown_ms`: suppress repeats for 0–3600000 ms.
+# Action values are Umbriel actions from the official action reference; the
+# `spawn <command>` values below execute shell commands in the session.
+
+# Applications
+# Application-launch bindings use `spawn <command>` or a compositor action;
+# `repeat = false` makes one-shot launchers fire once per press.
+"Mod+Return" = { action = "spawn kitty", repeat = false }
+"Mod+B" = { action = "spawn xdg-open https://", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
+"Ctrl+Shift+Escape" = { action = "spawn kitty -e btop", repeat = false }
+"Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
+# Noctalia panels and tools
+# These `spawn noctalia msg ...` actions send Noctalia IPC commands; they are
+# one-shot because each table sets `repeat = false`.
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Shift+Space" = { action = "spawn noctalia msg panel-toggle control-center home", repeat = false }
+"Mod+C" = { action = "spawn noctalia msg panel-toggle control-center calendar", repeat = false }
+"Mod+Shift+Slash" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all toggle", repeat = false }
+"Mod+P" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all colorPicker", repeat = false }
+"Mod+A" = { action = "spawn noctalia msg window-switcher", repeat = false }
+"Mod+Ctrl+Q" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Ctrl+Alt+Delete" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Ctrl+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+T" = { action = "spawn noctalia msg settings-open theme", repeat = false }
+"Mod+N" = { action = "spawn noctalia msg panel-toggle control-center notifications", repeat = false }
+"Mod+W" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+Shift+W" = { action = "spawn noctalia msg panel-toggle noctalia/wallhaven:browser", repeat = false }
+"Mod+Alt+E" = { action = "spawn noctalia msg panel-toggle launcher /emo", repeat = false }
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+Alt+V" = { action = "spawn noctalia msg panel-toggle raycursive/discord-voice:panel", repeat = false }
+"Mod+Z" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+
+# Screenshots, OCR, recording, and screencasting
+# Screenshot actions select the built-in Noctalia capture mode; plugin actions
+# pass through to the named Noctalia plugin service.
+"Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Shift+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+"Ctrl+Shift+Print" = { action = "spawn noctalia msg screenshot-fullscreen all", repeat = false }
+"Mod+Print" = { action = "spawn noctalia msg screenshot-fullscreen pick", repeat = false }
+"Mod+Shift+Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+# Capture through Noctalia's built-in screenshot IPC. The shell screenshot
+# pipe still delivers the finished path to Screenshot Actions for its menu/OCR.
+"Alt+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+S" = { action = "spawn noctalia msg panel-toggle gloves/screenshot-actions:history", repeat = false }
+"Mod+Shift+C" = { action = "spawn noctalia msg panel-toggle gloves/video-browser:browser", repeat = false }
+"Mod+Shift+O" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all ocr", repeat = false }
+"Ctrl+Alt+R" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all start", repeat = false }
+"Mod+Alt+R" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all start-fullscreen", repeat = false }
+"Mod+Shift+Alt+R" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all stop", repeat = false }
+"Mod+Shift+R" = { action = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-save", repeat = false }
+"Mod+Shift+Ctrl+R" = { action = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-toggle", repeat = false }
+
+# Overview and window state
+# These are built-in window/overview actions; the boolean table form prevents
+# accidental repetition for destructive or toggle actions.
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Shift+Q" = { action = "window-kill", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+D" = { action = "window-toggle-floating", repeat = false }
+"Mod+Ctrl+Space" = { action = "window-toggle-floating", repeat = false }
+# Umbriel-native replacements for the former Niri per-window scripts are
+# bound below and live under ~/.config/umbriel/scripts/.
+
+# Focus and navigation
+# Direct action strings focus adjacent columns/windows, outputs, or columns;
+# arrows and H/J/K/L are intentional aliases.
+"Mod+Left" = "window-focus-left"
+"Mod+H" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+L" = "window-focus-right"
+"Mod+Up" = "window-focus-or-workspace-up"
+"Mod+K" = "window-focus-or-workspace-up"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Ctrl+Shift+Left" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+Right" = "column-move-to-output-right"
+"Mod+Ctrl+Shift+Up" = "column-move-to-output-up"
+"Mod+Ctrl+Shift+Down" = "column-move-to-output-down"
+
+# Move, swap, consume, and resize
+# Movement actions operate on windows/columns; `window-*extent` amounts are
+# signed fractions, while `cycle-*extent` uses `[layout].extent_presets`.
+"Mod+Shift+H" = "window-swap-left"
+"Mod+Shift+L" = "window-swap-right"
+"Mod+Shift+J" = "window-move-or-workspace-down"
+"Mod+Shift+K" = "window-move-or-workspace-up"
+"Mod+Alt+H" = "window-consume-or-expel-left"
+"Mod+Alt+L" = "window-consume-or-expel-right"
+"Mod+Alt+J" = "window-move-down"
+"Mod+Alt+K" = "window-move-up"
+"Mod+Alt+Left" = "window-swap-left"
+"Mod+Alt+Right" = "window-swap-right"
+"Mod+Alt+Up" = "window-move-up"
+"Mod+Alt+Down" = "window-move-down"
+"Mod+Shift+Comma" = "column-move-left"
+"Mod+Shift+Period" = "column-move-right"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+"Mod+Alt+Comma" = "window-swap-left"
+"Mod+Alt+Period" = "window-swap-right"
+"Mod+Ctrl+F" = "window-set-primary-extent 0.5"
+"Mod+Ctrl+H" = "window-modify-primary-extent -0.1"
+"Mod+Ctrl+L" = "window-modify-primary-extent +0.1"
+"Mod+Ctrl+K" = "window-modify-secondary-extent -0.1"
+"Mod+Ctrl+J" = "window-modify-secondary-extent +0.1"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Ctrl+R" = "window-cycle-secondary-extent"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+"Mod+G" = { action = "column-toggle-tabbed", repeat = false }
+
+# Workspace navigation and movement
+# Wheel actions use `cooldown_ms = 150` to avoid firing multiple transitions
+# from one physical scroll burst. Numbered actions use one-based positions.
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+"Mod+Ctrl+Shift+J" = "workspace-move-down"
+"Mod+Ctrl+Shift+K" = "workspace-move-up"
+
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+0" = "workspace-switch 10"
+"Mod+Shift+1" = "column-move-to-workspace 1"
+"Mod+Shift+2" = "column-move-to-workspace 2"
+"Mod+Shift+3" = "column-move-to-workspace 3"
+"Mod+Shift+4" = "column-move-to-workspace 4"
+"Mod+Shift+5" = "column-move-to-workspace 5"
+"Mod+Shift+6" = "column-move-to-workspace 6"
+"Mod+Shift+7" = "column-move-to-workspace 7"
+"Mod+Shift+8" = "column-move-to-workspace 8"
+"Mod+Shift+9" = "column-move-to-workspace 9"
+"Mod+Shift+0" = "column-move-to-workspace 10"
+
+# Screencast target controls. Umbriel's set/follow actions replace Niri's
+# dynamic-cast IPC and do not require a picker script.
+# `screencast-follow-window` follows the focused window, `screencast-set-window`
+# captures the focused window as a fixed target, and `screencast-clear` removes
+# the current target.
+"Mod+Alt+C" = "screencast-follow-window"
+"Mod+Ctrl+C" = "screencast-set-window"
+"Mod+Alt+X" = "screencast-clear"
+
+# Media, audio, brightness, and session controls
+# Hardware-key bindings are explicitly allowed while locked only for the
+# listed safe media/brightness/session actions; `spawn` runs the command.
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", allow_when_locked = true }
+"Alt+XF86AudioRaiseVolume" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+", allow_when_locked = true }
+"Alt+XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86AudioStop" = { action = "spawn noctalia msg media stop", allow_when_locked = true, repeat = false }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"XF86Sleep" = { action = "spawn systemctl suspend", allow_when_locked = true, repeat = false }
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Mod+Ctrl+Shift+E" = { action = "session-quit", repeat = false }
+"Mod+Ctrl+S" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --window --screencast", repeat = false }
+"Mod+Ctrl+Shift+W" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --save-workspaces", repeat = false }
+"Mod+Shift+E" = { action = "spawn /home/gloves/.config/umbriel/scripts/quick-settings.sh", repeat = false }
+"Mod+Ctrl+M" = { action = "spawn /home/gloves/.config/umbriel/scripts/toggle-window-mute.sh", repeat = false }
+"Mod+Ctrl+O" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --toggle-opacity", repeat = false }
+
+# ==============================================================================
+# Window rules
+# Every `[[window_rule]]` contributes settings to matching windows; later rules
+# win when they set the same key. `match.*` values are regular expressions
+# (or booleans/enums for state selectors). `default_*` placement keys apply
+# when a window opens; appearance/behavior keys follow the window on reload.
+
+# Match the old global Niri rule: subtle opacity, rounded corners, and blur.
+[[window_rule]]
+# Surface opacity, from fully transparent `0.0` to opaque `1.0`.
+opacity = 0.95
+# Corner radius in logical pixels, 0–100.
+corner_radius = 12
+# Blur behind the window. Boolean.
+blur = true
+# Also blur descendant popups. Boolean.
+blur_popups = true
+
+# Noctalia itself is a floating shell window.
+[[window_rule]]
+# `match.app_id` is an ECMAScript-style regex; `^`/`$` make this exact.
+match.app_id = '^dev[.]noctalia[.]Noctalia$'
+# Force the matching window to float. Boolean.
+default_floating = true
+# Initial floating size in logical pixels.
+default_floating_size_px = { width = 1020, height = 900 }
+
+# Picture-in-picture and common utility dialogs.
+[[window_rule]]
+# Match the window title with a regex.
+match.title = '^(Picture-in-Picture|Picture in picture)$'
+# Open matching windows floating. Boolean.
+default_floating = true
+# Do not open matching windows maximized. Boolean.
+default_maximize = false
+# Initial floating position: x/y logical pixels and named anchor.
+# Accepted anchors include `top_left`, `top_right`, `bottom_left`,
+# `bottom_right`, `top`, `bottom`, `left`, `right`, and `center`.
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+[[window_rule]]
+# Match any listed utility app ID with one regular expression.
+match.app_id = '^(explorer[.]exe|pavucontrol|org[.]pulseaudio[.]pavucontrol|com[.]saivert[.]pwvucontrol|blueman-manager|nm-applet|nm-connection-editor|org[.]kde[.]polkit-kde-authentication-agent-1|mate-polkit|qalculate-gtk|mpv|com[.]github[.]rafostar[.]Clapper|Bitwarden|vrmonitor|org[.]cachyos[.]KernelManager|mainline-gtk|org[.]kde[.]kwalletmanager|nvidia-settings|org[.]cachyos[.]cachyos-pi|com[.]shellyorg[.]shelly|CachyOSHello|octopi.*|garuda-assistant|com[.]github[.]hyprmod|com[.]github[.]wwmm[.]easyeffects|nz[.]co[.]mega[.]megasync|io[.]github[.]amit9838[.]mousam|btrfs-assistant|timeshift-gtk|org[.]gnome[.]Calculator|thunar|AppImageLauncher|Ferdium|com[.]heroicgameslauncher[.]hgl)$'
+# Force every matched utility window to float.
+default_floating = true
+
+[[window_rule]]
+# Match one of these dialog titles with a regex.
+match.title = '^(Authentication Required|Save As|Add Folder to Workspace|Open Files)$'
+# Open matched dialogs floating. Boolean.
+default_floating = true
+
+[[window_rule]]
+# Match the exact folder-picker title.
+match.title = '^Select a folder$'
+# Float and size the picker in logical pixels.
+default_floating = true
+default_floating_size_px = { width = 900, height = 700 }
+
+[[window_rule]]
+# Match the exact voice-chat title.
+match.title = '^Restricted VC$'
+# Float and size the voice-chat window in logical pixels.
+default_floating = true
+default_floating_size_px = { width = 630, height = 370 }
+# Place it 15 logical pixels from the bottom-right anchor.
+default_position = { x = 15, y = 15, anchor = "bottom_right" }
+# Override the window opacity to 75% (`0.0`–`1.0`).
+opacity = 0.75
+# Disable blur for this rule. Boolean.
+blur = false
+
+[[window_rule]]
+# Match OBS's exact application ID.
+match.app_id = '^com[.]obsproject[.]Studio$'
+# Keep OBS tiled instead of floating. Boolean.
+default_floating = false
+
+[[window_rule]]
+# Match Heroic's exact application ID.
+match.app_id = '^com[.]heroicgameslauncher[.]hgl$'
+# Float Heroic. Boolean.
+default_floating = true
+
+[[window_rule]]
+# Match Steam notification toasts by app ID and title.
+match.app_id = '^steam$'
+match.title = '^notificationtoasts_[0-9]+_desktop$'
+# Float the toast, place it at the bottom-right, do not focus it, and pin it
+# above ordinary windows. These are booleans plus a logical-pixel position.
+default_floating = true
+default_position = { x = 1, y = 1, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+# Guild Wars 2 is opaque and undecorated, matching the special Niri rule.
+[[window_rule]]
+# `match.app_id` accepts a string or string array; any matching regex is enough.
+match.app_id = ['^gw2-64[.]exe$', '^steam_app_1284210$']
+# Require the exact Guild Wars 2 title as a second selector.
+match.title = '^Guild Wars 2$'
+# Opaque, square, undecorated appearance: opacity 1.0, no blur/border/radius,
+# and no shadow. Boolean and numeric values are explicit overrides.
+opacity = 1.0
+blur = false
+border_width = 0
+corner_radius = 0
+shadow = false
+
+# Keep games and Steam windows tiled unless they explicitly request otherwise.
+[[window_rule]]
+# Match either gamescope or a Steam app ID with a regex.
+match.app_id = '^(gamescope|steam_app_[0-9]+)$'
+# Force tiling. Boolean.
+default_floating = false
+
+# Cast targets get the same Rose Pine red emphasis as the Niri config.
+[[window_rule]]
+# `match.is_cast_target` is a live boolean state selector for windows currently
+# captured by a window share or screenshot.
+match.is_cast_target = true
+# Focused/unfocused inner border colors; values are 8-digit RGBA hex colors.
+border_color_focused = "#F38BA8FF"
+border_color_unfocused = "#7D0D2DFF"
+# Enable a shadow for cast targets. Boolean.
+shadow = true
+
+# Give a lone tiled window the whole viewport. Umbriel removes this extent
+# when another tiled column appears and restores it when the workspace is lone.
+[[window_rule]]
+# `match.is_alone` is true when this is the only tiled window in its workspace.
+match.is_alone = true
+# Give the lone scrolling column the full viewport; accepted range is 0.1–4.0.
+default_scrolling_extent = 1.0
+
+# The dynamic-rules.sh generator rewrites only the block below. Keeping it at
+# the end makes runtime capture, opacity, and workspace rules override the
+# static rules above. Noctalia's generated noctalia.toml remains included.
+# BEGIN UMBRIEL DYNAMIC RULES
+# Generated by ~/.config/umbriel/scripts/dynamic-rules.sh; do not edit this block.
+# Generated named workspaces use `name` plus `home_output`; `output` is only
+# valid for an index-based workspace rule. The generator owns this block.
+
+[[workspace]]
+# Persistent named workspace identifier; names are session-global and
+# case-sensitive.
+name = "1"
+# Home connector/monitor identity for this named workspace.
+home_output = "HDMI-A-1"
+
+[[workspace]]
+name = "2"
+home_output = "HDMI-A-1"
+
+[[workspace]]
+name = "3"
+home_output = "HDMI-A-1"
+
+[[workspace]]
+name = "4"
+home_output = "HDMI-A-1"
+
+[[window_rule]]
+# Match an exact application ID and exclude the window from screenshots and
+# recordings. `block_capture` is boolean.
+match.app_id = "^skyrimse\\.exe$"
+block_capture = true
+
+[[window_rule]]
+# Exact app-ID regex; boolean capture protection.
+match.app_id = "^vortex$"
+block_capture = true
+
+[[window_rule]]
+# Exact app-ID regex; set surface opacity to fully opaque (`0.0`–`1.0`).
+match.app_id = "^zen$"
+opacity = 1.0
+
+[[window_rule]]
+# Open matching Steam windows on named workspace `3`.
+match.app_id = "^steam$"
+default_workspace = "3"
+
+[[window_rule]]
+# Open matching Zen windows on named workspace `2`.
+match.app_id = "^zen$"
+default_workspace = "2"
+
+[[window_rule]]
+# Open matching Discord windows on named workspace `1`.
+match.app_id = "^discord$"
+default_workspace = "1"
+
+[[window_rule]]
+# Open the Epic Games Launcher on named workspace `3`.
+match.app_id = "^EpicGamesLauncher$"
+default_workspace = "3"
+
+[[window_rule]]
+# Open T3 Code on named workspace `4`.
+match.app_id = "^com\\.t3tools\\.T3Code$"
+default_workspace = "4"
+
+# END UMBRIEL DYNAMIC RULES
+

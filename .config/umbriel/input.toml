@@ -1,0 +1,58 @@
+# Purpose: keyboard, pointer, touchpad, focus, and cursor behavior.
+
+# Input and pointer behavior
+
+[input.keyboard]
+# Delay before a held key begins repeating, in milliseconds (0–10000).
+repeat_delay = 350
+# Key repeat frequency, in repeats per second (0–1000).
+repeat_rate = 50
+# Toggle Num Lock during session initialization. Boolean.
+numlock_toggle = true
+
+[input.touchpad]
+# Enable tap-to-click. Boolean.
+tap = true
+# Make two-finger scrolling follow content direction. Boolean.
+natural_scroll = true
+# Suppress touchpad input while typing. Boolean.
+disable_while_typing = true
+# Pointer acceleration profile: `flat` or `adaptive`.
+accel_profile = "flat"
+# Touchpad sensitivity from -1.0 to 1.0; 0.0 is neutral.
+sensitivity = 0.0
+
+[input.mouse]
+# Pointer acceleration profile: `flat` or `adaptive`.
+accel_profile = "flat"
+# Mouse sensitivity from -1.0 to 1.0; 0.0 is neutral.
+sensitivity = 0.0
+# Scroll multiplier from 0.1 to 10.0; the current value slows scrolling.
+scroll_factor = 0.75
+
+[input.focus]
+# Focus policy: `off` (click/keybind only), `sloppy` (focus on entering a
+# window), or `always` (every pointer motion focuses the window underneath).
+follows_mouse = "sloppy"
+# Maximum layout scroll used to reveal a hovered window, measured in viewport
+# widths. The accepted range is 0.0–100.0.
+follows_mouse_max_scroll = 0.9
+# Raise a window when the pointer enters it. Boolean.
+hover_raises = true
+# Raise a window again when focus returns to it. Boolean.
+refocus_raises = true
+
+[input.cursor]
+# Cursor theme name; empty means use the desktop/default theme.
+theme = "BreezeX-RosePine-Linux"
+# Cursor size in logical pixels, 1–512.
+size = 24
+# Move the cursor with focus changes. Boolean.
+follows_focus = true
+# Keep the cursor visible while typing. Boolean.
+hide_when_typing = false
+# Delay before hiding after typing, in milliseconds (0–3600000).
+hide_timeout_ms = 10000
+
+# ==============================================================================
+

@@ -1,0 +1,125 @@
+# Purpose: layout engines, window appearance, overview, and hot corners.
+
+# Layout and appearance
+
+[layout]
+# Layout engine: `scrolling`, `dwindle`, `master`, or `stacking`.
+mode = "scrolling"
+# Gap between tiled windows, in logical pixels (0–500).
+gap = 8
+# Fractions used by the primary-extent cycle; each value is 0.1–4.0.
+extent_presets = [0.333, 0.5, 0.667]
+# Maximize requests either the focused column (`column`) or to the layout
+# edges (`edges`).
+client_maximize = "column"
+
+[layout.scrolling]
+# Initial width of a new scrolling column, as a viewport fraction (0.1–4.0).
+default_extent_fraction = 0.5
+# Center a strip whose columns do not fill the viewport. Boolean.
+center_underfull_strip = true
+# Recenter on focus changes: `never`, `always`, or `on_overflow`.
+center_focused = "never"
+# Center the column selected from the overview. Boolean.
+center_on_overview_select = false
+# Scroll increment for scrolling layouts, in logical pixels (1–1000).
+scroll_step = 60
+
+[layout.tabs]
+# Initial display for new tab groups: `normal` or `tabbed`.
+default_display = "normal"
+# Insert new tabs at the `end` or immediately `after_active`.
+new_tab_position = "end"
+# Wrap focus at the first/last tab. Boolean.
+wrap_focus = true
+# Let scrolling over a tab group switch tabs. Boolean.
+scroll_switches_tabs = true
+# Close the clicked tab with middle mouse. Boolean.
+middle_click_closes = false
+
+[appearance]
+# Inner border width in logical pixels (0–100).
+border_width = 2
+# Outer border width in logical pixels (0–100).
+outer_border_width = 0
+# Window corner radius in logical pixels (0–100); 0 is square.
+corner_radius = 12
+# Ask clients to leave decorations to Umbriel; restart affected clients after
+# changing this. Boolean.
+prefer_no_csd = true
+# Draw fullscreen windows opaquely over the backdrop and ignore rule opacity.
+# Boolean.
+opaque_fullscreen = true
+
+[appearance.blur]
+# Master blur switch. Boolean.
+enabled = true
+# Number of blur passes (0–8).
+passes = 2
+# Blur radius in logical pixels (0–100).
+radius = 3
+# Noise overlay amount (0.0–1.0).
+noise = 0.02
+# Color saturation multiplier (0.0–2.0).
+saturation = 1.5
+# Reuse one cached wallpaper blur per output. Boolean.
+optimized = true
+# Honor application blur requests by default; window rules can override this.
+# Boolean.
+client_requests = true
+
+# Niri had no global shadow. Specific cast-target rules below opt in.
+[appearance.shadow]
+# Master switch for window shadows. Boolean.
+enabled = true
+
+# Replaces Niri's tab-indicator with Umbriel's compact indicator bar.
+[appearance.tab_bar]
+# Tab-bar presentation: `titles` or compact `indicator`.
+style = "indicator"
+# Tab-bar edge: `top`, `bottom`, `left`, or `right`.
+position = "right"
+# Bar thickness in logical pixels (2–400).
+height = 4
+# Gap between the tab bar and its surrounding content, -1 or 0–500.
+gap = 0
+# Padding inside the bar, 0–64.
+padding = 0
+# Gap between individual tabs, 0–64.
+tab_gap = 0
+# Tab indicator corner radius, -1 or 0–100.
+corner_radius = 24
+# Hide the bar when a column has one tab. Boolean.
+hide_when_single = false
+# Show the tab bar. Boolean.
+visible = true
+
+[overview]
+# Blur the desktop behind the overview. Boolean.
+background_blur = true
+# Show each workspace's wallpaper in its preview. Boolean.
+workspace_wallpaper = true
+# Show numbered shortcut badges. Boolean.
+shortcuts = true
+# Show window titles in previews. Boolean.
+titles = true
+# Show close buttons on preview windows. Boolean.
+close_buttons = true
+# Keys used for overview workspace shortcuts, in display order.
+shortcut_keys = "1234567890"
+# Overview zoom from 0.1 to 0.75; smaller values show more of the layout.
+zoom = 0.5
+
+[overview.spread]
+# Include every workspace in the spread overview. Boolean.
+all_workspaces = true
+# Include every output in the spread overview. Boolean.
+all_outputs = true
+
+[hot_corners.top_left]
+# Enable the top-left hot corner. Boolean; no action is configured here while
+# disabled.
+enabled = false
+
+# ==============================================================================
+
