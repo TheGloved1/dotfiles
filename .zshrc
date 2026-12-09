@@ -57,3 +57,7 @@ for _km in viins vicmd main; do
   bindkey -M $_km '^[OB' down-line-or-search
 done
 unset _km
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/gloves/.local/bin:$PATH"
