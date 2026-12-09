@@ -14,6 +14,12 @@ blur = false
 # Apply the blur choice to descendant XDG popups too. Boolean.
 blur_popups = false
 
+# Keep Noctalia notification toasts out of screenshots, recordings, and
+# screencasts while leaving them visible on the local desktop.
+[[layer_rule]]
+match.namespace = "^noctalia-notification$"
+block_capture = true
+
 # ==============================================================================
 
 # ============================================================================
@@ -38,14 +44,19 @@ blur = true
 # Also blur descendant popups. Boolean.
 blur_popups = true
 
-# Noctalia itself is a floating shell window.
+# All Noctalia windows use the `dev.noctalia.*` app-ID namespace.
 [[window_rule]]
-# `match.app_id` is an ECMAScript-style regex; `^`/`$` make this exact.
-match.app_id = '^dev[.]noctalia[.]Noctalia$'
+# Match every app ID beginning with `dev.noctalia.`.
+match.app_id = '^dev[.]noctalia[.].*$'
 # Force the matching window to float. Boolean.
 default_floating = true
 # Initial floating size in logical pixels.
-default_floating_size_px = { width = 1020, height = 900 }
+default_floating_size_px = { width = 1125, height = 900 }
+
+# Luciole is tiled even though it belongs to the general Noctalia namespace.
+[[window_rule]]
+match.app_id = '^dev[.]noctalia[.]luciole$'
+default_floating = false
 
 # Picture-in-picture and common utility dialogs.
 [[window_rule]]

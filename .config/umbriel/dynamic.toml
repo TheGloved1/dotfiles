@@ -43,6 +43,11 @@ block_capture = true
 match.app_id = "^zen$"
 opacity = 1.0
 
+# Exact app-ID regex; make the matching window fully opaque.
+[[window_rule]]
+match.app_id = "^discord$"
+opacity = 1.0
+
 # Exact app-ID regex; placement keys apply when the window opens.
 [[window_rule]]
 match.app_id = "^steam$"
@@ -69,5 +74,26 @@ match.app_id = "^com\\.t3tools\\.T3Code$"
 default_workspace = "4"
 
 # END UMBRIEL DYNAMIC RULES
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 

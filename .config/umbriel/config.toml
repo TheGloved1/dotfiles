@@ -24,4 +24,4 @@ files = [
 [include.optional]
 # Noctalia regenerates this file. Missing files are ignored and watched; when
 # present, its generated colors and shell rules remain authoritative.
-files = ["noctalia.toml"]
+files = ["noctalia-shaders.toml", "noctalia.toml"]

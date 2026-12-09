@@ -36,7 +36,7 @@ focus_on_activate = true
 # Boolean.
 attach_modal_dialogs = true
 # Honor maximize requests made while an application is opening. Boolean.
-honor_restored_maximize = false
+honor_restored_maximize = true
 
 [environment]
 # Every entry here is a string environment variable exported to Umbriel and

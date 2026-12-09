@@ -21,17 +21,18 @@
 "Mod+B" = { action = "spawn xdg-open https://", repeat = false }
 "Mod+E" = { action = "spawn luciole", repeat = false }
 "Ctrl+Shift+Escape" = { action = "spawn kitty -e btop", repeat = false }
+"Mod+Shift+E" = { action = "spawn /home/gloves/.config/umbriel/scripts/quick-settings.sh", repeat = false }
 "Mod+Slash" = { action = "cheatsheet-toggle", repeat = false }
 
 # Noctalia panels and tools
 # These `spawn noctalia msg ...` actions send Noctalia IPC commands; they are
 # one-shot because each table sets `repeat = false`.
-"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
 "Mod+Shift+Space" = { action = "spawn noctalia msg panel-toggle control-center home", repeat = false }
 "Mod+C" = { action = "spawn noctalia msg panel-toggle control-center calendar", repeat = false }
 "Mod+Shift+Slash" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all toggle", repeat = false }
 "Mod+P" = { action = "spawn noctalia msg plugin alexander/screen-toolkit:service all colorPicker", repeat = false }
-"Mod+A" = { action = "spawn noctalia msg window-switcher", repeat = false }
+"Mod+A" = { action = "overview-toggle spread" }
 "Mod+Ctrl+Q" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
 "Ctrl+Alt+Delete" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
 "Ctrl+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
@@ -67,30 +68,30 @@
 "Mod+Shift+Ctrl+R" = { action = "spawn noctalia msg plugin noctalia/screen_recorder:service all replay-toggle", repeat = false }
 
 # Overview and window state
-# These are built-in window/overview actions; the boolean table form prevents
-# accidental repetition for destructive or toggle actions.
-"Mod+Tab" = { action = "overview-toggle", repeat = false }
+# These are built-in window/overview actions. Overview toggles intentionally
+# repeat while held; destructive window actions below remain one-shot.
+"Mod+Tab" = { action = "overview-toggle" }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Shift+Q" = { action = "window-kill", repeat = false }
-"Mod+F" = { action = "window-toggle-maximize", repeat = false }
-"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
-"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
-"Mod+D" = { action = "window-toggle-floating", repeat = false }
-"Mod+Ctrl+Space" = { action = "window-toggle-floating", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize" }
+"Mod+M" = { action = "window-toggle-maximize-to-edges" }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen" }
+"Mod+Space" = { action = "window-toggle-floating" }
+"Mod+Ctrl+Space" = { action = "window-toggle-floating" }
 # Umbriel-native replacements for the former Niri per-window scripts are
 # bound below and live under ~/.config/umbriel/scripts/.
 
 # Focus and navigation
-# Direct action strings focus adjacent columns/windows, outputs, or columns;
-# arrows and H/J/K/L are intentional aliases.
-"Mod+Left" = "window-focus-left"
-"Mod+H" = "window-focus-left"
-"Mod+Right" = "window-focus-right"
-"Mod+L" = "window-focus-right"
-"Mod+Up" = "window-focus-or-workspace-up"
-"Mod+K" = "window-focus-or-workspace-up"
-"Mod+Down" = "window-focus-or-workspace-down"
-"Mod+J" = "window-focus-or-workspace-down"
+# Left/right use spatial focus with an edge-only wrap. Up/down and J/K use the
+# local wrapper so tab groups, windows, and workspace edges compose.
+"Mod+Left" = { action = "spawn /home/gloves/.config/umbriel/scripts/focus.sh left" }
+"Mod+H" = { action = "spawn /home/gloves/.config/umbriel/scripts/focus.sh left" }
+"Mod+Right" = { action = "spawn /home/gloves/.config/umbriel/scripts/focus.sh right" }
+"Mod+L" = { action = "spawn /home/gloves/.config/umbriel/scripts/focus.sh right" }
+"Mod+Up" = { action = "spawn /home/gloves/.config/umbriel/scripts/focus.sh up" }
+"Mod+K" = { action = "spawn /home/gloves/.config/umbriel/scripts/focus.sh up" }
+"Mod+Down" = { action = "spawn /home/gloves/.config/umbriel/scripts/focus.sh down" }
+"Mod+J" = { action = "spawn /home/gloves/.config/umbriel/scripts/focus.sh down" }
 "Mod+Home" = "column-focus-first"
 "Mod+End" = "column-focus-last"
 "Mod+Shift+Left" = "output-focus-left"
@@ -154,26 +155,26 @@
 "Mod+Ctrl+Shift+J" = "workspace-move-down"
 "Mod+Ctrl+Shift+K" = "workspace-move-up"
 
-"Mod+1" = "workspace-switch 1"
-"Mod+2" = "workspace-switch 2"
-"Mod+3" = "workspace-switch 3"
-"Mod+4" = "workspace-switch 4"
-"Mod+5" = "workspace-switch 5"
-"Mod+6" = "workspace-switch 6"
-"Mod+7" = "workspace-switch 7"
-"Mod+8" = "workspace-switch 8"
-"Mod+9" = "workspace-switch 9"
-"Mod+0" = "workspace-switch 10"
-"Mod+Shift+1" = "column-move-to-workspace 1"
-"Mod+Shift+2" = "column-move-to-workspace 2"
-"Mod+Shift+3" = "column-move-to-workspace 3"
-"Mod+Shift+4" = "column-move-to-workspace 4"
-"Mod+Shift+5" = "column-move-to-workspace 5"
-"Mod+Shift+6" = "column-move-to-workspace 6"
-"Mod+Shift+7" = "column-move-to-workspace 7"
-"Mod+Shift+8" = "column-move-to-workspace 8"
-"Mod+Shift+9" = "column-move-to-workspace 9"
-"Mod+Shift+0" = "column-move-to-workspace 10"
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+0" = "workspace-switch --index 10"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"
+"Mod+Shift+0" = "window-move-to-workspace --index 10"
 
 # Screencast target controls. Umbriel's set/follow actions replace Niri's
 # dynamic-cast IPC and do not require a picker script.
@@ -205,7 +206,6 @@
 "Mod+Ctrl+Shift+E" = { action = "session-quit", repeat = false }
 "Mod+Ctrl+S" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --window --screencast", repeat = false }
 "Mod+Ctrl+Shift+W" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --save-workspaces", repeat = false }
-"Mod+Shift+E" = { action = "spawn /home/gloves/.config/umbriel/scripts/quick-settings.sh", repeat = false }
 "Mod+Ctrl+M" = { action = "spawn /home/gloves/.config/umbriel/scripts/toggle-window-mute.sh", repeat = false }
 "Mod+Ctrl+O" = { action = "spawn /home/gloves/.config/umbriel/scripts/dynamic-rules.sh --toggle-opacity", repeat = false }
 

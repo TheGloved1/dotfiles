@@ -31,7 +31,7 @@ default_display = "normal"
 # Insert new tabs at the `end` or immediately `after_active`.
 new_tab_position = "end"
 # Wrap focus at the first/last tab. Boolean.
-wrap_focus = true
+wrap_focus = false
 # Let scrolling over a tab group switch tabs. Boolean.
 scroll_switches_tabs = true
 # Close the clicked tab with middle mouse. Boolean.
@@ -90,7 +90,7 @@ tab_gap = 0
 # Tab indicator corner radius, -1 or 0–100.
 corner_radius = 24
 # Hide the bar when a column has one tab. Boolean.
-hide_when_single = false
+hide_when_single = true
 # Show the tab bar. Boolean.
 visible = true
 
@@ -102,7 +102,7 @@ workspace_wallpaper = true
 # Show numbered shortcut badges. Boolean.
 shortcuts = true
 # Show window titles in previews. Boolean.
-titles = true
+titles = false
 # Show close buttons on preview windows. Boolean.
 close_buttons = true
 # Keys used for overview workspace shortcuts, in display order.
