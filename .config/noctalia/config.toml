@@ -9,99 +9,115 @@ blur_intensity = 0.24999999441206455
 enabled = true
 tint_intensity = 0.14999999664723873
 
-[bar.default]
-background_opacity = 0.9499999787658453
-border = "outline_variant"
-capsule = true
-capsule_opacity = 0.0
-capsule_padding = 6.0
-capsule_radius = 6
-capsule_thickness = 0.74999998696148396
-center = [ "active_window" ]
-concave_edge_corners = true
-end = [ "bar", "group:g2", "weather", "clock", "group:g4" ]
-font_family = "CaskaydiaCove Nerd Font"
-font_weight = 400
-margin_ends = 0
-margin_opposite_edge = 0
-padding = 6
-panel_overlap = 0
-radius = 16
-scale = 0.90000000596046448
-shadow = true
-show_on_workspace_switch = false
-start = [ "launcher", "group:g1", "group:g5", "group:g3", "cat" ]
-thickness = 26
-widget_spacing = 4
+[bar]
+order = [ "default", "Left" ]
 
-    [bar.default.dead_zone.actions]
-    left = "panel-toggle control-center home"
-    middle = "settings-toggle bar"
-    right = "settings-toggle"
+    [bar.Left]
+    auto_hide = true
+    background_opacity = 0.9499999787658453
+    center = []
+    enabled = false
+    end = []
+    font_family = "JetBrainsMono NF"
+    font_scale = 0.9899999853223562
+    layer = "auto"
+    margin_ends = "0%"
+    position = "left"
+    reserve_space = false
+    start = []
 
-    [[bar.default.capsule_group]]
-    accordion = false
-    accordion_direction = "end"
-    enabled = true
-    fill = "surface_container"
-    id = "g1"
-    members = [ "workspaces", "taskbar" ]
-    opacity = 0.0
-    padding = 6.0
+    [bar.default]
+    background_opacity = 0.9499999787658453
+    border = "outline_variant"
+    capsule = true
+    capsule_opacity = 0.9999999776482582
+    capsule_padding = 6.0
+    capsule_radius = 6
+    capsule_thickness = 0.749999986961484
+    center = [ "active_window" ]
+    concave_edge_corners = true
+    end = [ "bar", "group:g2", "weather", "clock", "group:g4" ]
+    font_family = "JetBrainsMono NF"
+    font_weight = 400
+    layer = "auto"
+    margin_ends = 0
+    margin_opposite_edge = 0
+    padding = 6
+    panel_overlap = 0
+    radius = 16
+    scale = 0.9000000059604645
+    shadow = true
+    show_on_workspace_switch = false
+    start = [ "launcher", "group:g1", "tray", "group:g3", "cat" ]
+    thickness = 26
+    widget_spacing = 4
 
-    [[bar.default.capsule_group]]
-    accordion = false
-    accordion_direction = "end"
-    enabled = true
-    fill = "surface_container"
-    id = "g2"
-    members = [
-        "screenshot",
-        "recorder",
-        "privacy",
-        "notifications",
-        "network",
-        "bluetooth",
-        "volume",
-        "brightness",
-        "battery"
-    ]
-    opacity = 0.0
-    padding = 6.0
+        [bar.default.dead_zone.actions]
+        left = "panel-toggle control-center home"
+        middle = "settings-toggle bar"
+        right = "settings-toggle"
 
-    [[bar.default.capsule_group]]
-    accordion = false
-    accordion_direction = "end"
-    enabled = true
-    fill = "surface_container"
-    id = "g3"
-    members = [ "ram", "cpu", "sysmon" ]
-    opacity = 0.0
-    padding = 6.0
+        [[bar.default.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
+        fill = "surface_container"
+        id = "g1"
+        members = [ "workspaces", "taskbar" ]
+        opacity = 1.0
+        padding = 6.0
 
-    [[bar.default.capsule_group]]
-    accordion = true
-    accordion_direction = "start"
-    enabled = true
-    fill = "surface_container"
-    id = "g4"
-    members = [ "session", "settings" ]
-    opacity = 1.0
-    padding = 6.0
+        [[bar.default.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
+        fill = "surface_container"
+        id = "g2"
+        members = [
+            "screenshot",
+            "recorder",
+            "privacy",
+            "notifications",
+            "network",
+            "bluetooth",
+            "volume",
+            "brightness",
+            "battery"
+        ]
+        opacity = 1.0
+        padding = 6.0
 
-    [[bar.default.capsule_group]]
-    accordion = true
-    accordion_direction = "end"
-    enabled = true
-    fill = "surface_container"
-    id = "g5"
-    members = [ "tray" ]
-    opacity = 1.0
-    padding = 6.0
+        [[bar.default.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
+        fill = "surface_container"
+        id = "g3"
+        members = [ "ram", "cpu", "sysmon" ]
+        opacity = 1.0
+        padding = 6.0
+
+        [[bar.default.capsule_group]]
+        accordion = true
+        accordion_direction = "start"
+        border_width = 1.0
+        enabled = true
+        fill = "surface_container"
+        id = "g4"
+        members = [ "session", "settings" ]
+        opacity = 1.0
+        padding = 6.0
+
+[bluetooth]
+connect_when_enabled = true
+connection_notifications = true
 
 [brightness]
 enable_ddcutil = true
-minimum_brightness = 0.39999999105930328
+minimum_brightness = 0.3999999910593033
 sync_all_monitors = true
 
 [calendar]
@@ -155,7 +171,7 @@ widget_order = [ "desktop-widget-0000000000000001", "desktop-widget-000000000000
     [desktop_widgets.widget.desktop-widget-0000000000000002]
     box_height = 0.0
     box_width = 0.0
-    cx = 1816.0
+    cx = 1824.0
     cy = 1012.0
     output = "HDMI-A-1"
     placement_height = 1080.0
@@ -177,15 +193,17 @@ widget_order = [ "desktop-widget-0000000000000001", "desktop-widget-000000000000
 active_monitor_only = true
 background_opacity = 0.7799999825656414
 enabled = false
-launcher_position = "start"
+icon_shadow = true
+launcher_position = "end"
 margin_edge = 0
 pinned = [ "steam", "equibop", "zen", "kitty" ]
+position = "left"
 radius = 24
-reserve_space = false
+reserve_space = true
 show_dots = true
 show_instance_count = false
 show_running = false
-smart_auto_hide = true
+smart_auto_hide = false
 
 [hot_corners]
 enabled = false
@@ -241,7 +259,12 @@ fingerprint = false
 [lockscreen_widgets]
 enabled = true
 schema_version = 2
-widget_order = [ "lockscreen-login-box@winit", "lockscreen-login-box@HDMI-A-1", "lockscreen-widget-0000000000000001" ]
+widget_order = [
+    "lockscreen-login-box@winit",
+    "lockscreen-login-box@HDMI-A-1",
+    "lockscreen-widget-0000000000000001",
+    "lockscreen-login-box@sunshine"
+]
 
     [lockscreen_widgets.grid]
     cell_size = 16
@@ -271,6 +294,37 @@ widget_order = [ "lockscreen-login-box@winit", "lockscreen-login-box@HDMI-A-1", 
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@sunshine"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 640.0
+    cy = 538.0
+    output = "sunshine"
+    placement_height = 720.0
+    placement_width = 1280.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@sunshine".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -278,11 +332,11 @@ widget_order = [ "lockscreen-login-box@winit", "lockscreen-login-box@HDMI-A-1", 
     [lockscreen_widgets.widget."lockscreen-login-box@winit"]
     box_height = 196.0
     box_width = 810.0
-    cx = 1879.9998779296875
-    cy = 880.5291748046875
+    cx = 947.9998779296875
+    cy = 906.7354125976562
     output = "winit"
-    placement_height = 1008.0
-    placement_width = 1880.0
+    placement_height = 1038.0
+    placement_width = 948.0
     rotation = 0.0
     type = "login_box"
 
@@ -298,6 +352,8 @@ widget_order = [ "lockscreen-login-box@winit", "lockscreen-login-box@HDMI-A-1", 
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -324,14 +380,15 @@ temperature_day = 4600
 temperature_night = 6000
 
 [notification]
-background_opacity = 0.89999997988343239
+background_opacity = 0.8999999798834324
 follow_focused_output = true
 layer = "overlay"
+newest_on_edge = true
 offset_x = 6
 offset_y = 4
 
 [osd]
-background_opacity = 0.89999997988343239
+background_opacity = 0.8999999798834324
 follow_focused_output = true
 offset_x = 4
 offset_y = 0
@@ -395,6 +452,7 @@ show_undescribed = false
 
 [plugin_settings."noctalia/mpvpaper"]
 auto_pause = "off"
+run_as_systemd = true
 video_directory = "~/Videos/Wallpapers"
 
 [plugin_settings."noctalia/screen_recorder"]
@@ -424,7 +482,6 @@ snippets = [ "notify-send \"Test\"" ]
 [plugins]
 auto_update = "all"
 enabled = [
-    "tadomika_ari/config-swap",
     "noctalia/screen_recorder",
     "noctalia/wallhaven",
     "alexander/screen-toolkit",
@@ -435,10 +492,13 @@ enabled = [
     "gloves/keybind-cheatsheet",
     "gloves/activate-linux",
     "gloves/pokedash",
-    "imjustdoingmypart/niri-animations",
     "gloves/video-browser",
     "gloves/screenshot-actions",
-    "noctalia/mpvpaper"
+    "noctalia/mpvpaper",
+    "thaer99ob/default-apps",
+    "noctalia/umbriel-companion",
+    "h465855hgg/cursor-effects",
+    "johnnyp0t/niri-workspace-stack"
 ]
 
     [[plugins.source]]
@@ -458,16 +518,20 @@ enabled = [
 
 [shell]
 app_icon_color = "primary"
+avatar_path = "/home/gloves/.face"
 clipboard_auto_paste = "off"
 clipboard_history_max_entries = 500
 corner_radius_scale = 1.0000000149011612
 external_ip_enabled = true
-font_family = "CaskaydiaCove Nerd Font"
+font_family = "JetBrainsMono NF"
 launch_apps_custom_command = ""
 niri_overview_type_to_launch_enabled = false
 panel_anchor_bar = "default"
 polkit_agent = true
 settings_expand_all_groups = true
+umbriel_audio_provider_enabled = true
+umbriel_overview_close_on_launch_enabled = true
+umbriel_overview_type_to_launch_enabled = true
 
     [shell.greeter_sync]
     auto_sync = false
@@ -476,7 +540,9 @@ settings_expand_all_groups = true
     [shell.launcher]
     categories = true
     compact = true
+    search_position = "top"
     show_app_actions = true
+    width = 670
 
         [shell.launcher.providers.calculator]
         global = false
@@ -521,6 +587,7 @@ settings_expand_all_groups = true
     annotate = false
     confirm_region = true
     directory = "~/Pictures/Screenshots"
+    save_to_file = true
     pipe_command = "cat > /dev/null; noctalia msg plugin gloves/screenshot-actions:service all captured \"$NOCTALIA_SCREENSHOT_PATH\""
     pipe_to_command = true
     skip_annotate_on_copy_save = true
@@ -564,7 +631,7 @@ settings_expand_all_groups = true
         variant = "destructive"
 
     [shell.shadow]
-    alpha = 0.64999998547136784
+    alpha = 0.6499999854713678
     direction = "center"
 
     [shell.window_switcher]
@@ -580,21 +647,27 @@ source = "builtin"
 wallpaper_scheme = "faithful"
 
     [theme.templates]
-    builtin_ids = [ "btop", "cava", "gtk3", "gtk4", "hyprland", "kcolorscheme", "kitty", "niri", "qt", "starship" ]
+    builtin_ids = [ "btop", "cava", "gtk3", "gtk4", "hyprland", "kcolorscheme", "kitty", "luciole", "niri", "qt", "umbriel" ]
     community_ids = [
+        "claude-code",
+        "codex",
         "opencode",
         "zen-browser",
         "discord",
         "gimp",
         "neovim",
         "heroiclauncher",
-        "prismlauncher",
         "steam",
+        "wayvr",
         "rofi",
         "vicinae",
         "fastfetch",
+        "obs",
+        "thunderbird",
+        "cosmic",
         "hyprtoolkit",
         "papirus-icons",
+        "eza",
         "fzf",
         "lazygit",
         "tmux",
@@ -688,10 +761,10 @@ unit = "imperial"
 
 [widget.active_window]
 capsule = false
-capsule_opacity = 0.90000000000000002
+capsule_opacity = 0.9
 capsule_padding = 8
 capsule_radius = "auto"
-font_scale = 0.90000000000000013
+font_scale = 0.9000000000000001
 icon_size = 16
 max_length = 320
 min_length = 45
@@ -701,7 +774,7 @@ title_scroll = "on_hover"
 [widget.bar]
 capsule_radius = "auto"
 hide_when_disconnected = false
-scale = 0.90000000000000013
+scale = 0.9000000000000001
 show_channel_name = false
 type = "raycursive/discord-voice:bar"
 
@@ -765,7 +838,7 @@ enabled = false
 type = "noctalia/screen_recorder:recorder"
 
 [widget.screenshot]
-enabled = true
+enabled = false
 
 [widget.sysmon]
 glyph = "tool"
@@ -774,7 +847,7 @@ visualization = "none"
 
 [widget.taskbar]
 hide_empty_workspaces = true
-inactive_opacity = 0.65000000000000002
+inactive_opacity = 0.65
 only_active_workspace = true
 show_active_indicator = false
 taskbar_max_width = 754
@@ -797,9 +870,9 @@ show_condition = true
 active_pill_size = 1.75
 capsule_padding = 37
 capsule_radius = "auto"
-hide_when_empty = true
+hide_when_empty = false
 inactive_pill_size = 1.0
-label_source = "id"
+label_source = "name"
 labels_only_when_occupied = true
-pill_scale = 0.80000000000000004
-show_labels = false
+pill_scale = 0.8
+show_labels = true
