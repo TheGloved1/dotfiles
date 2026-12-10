@@ -33,7 +33,7 @@ scroll_factor = 0.75
 [input.focus]
 # Focus policy: `off` (click/keybind only), `sloppy` (focus on entering a
 # window), or `always` (every pointer motion focuses the window underneath).
-follows_mouse = "sloppy"
+follows_mouse = "always"
 # Maximum layout scroll used to reveal a hovered window, measured in viewport
 # widths. The accepted range is 0.0–100.0.
 follows_mouse_max_scroll = 0.9
@@ -52,7 +52,7 @@ follows_focus = true
 # Keep the cursor visible while typing. Boolean.
 hide_when_typing = false
 # Delay before hiding after typing, in milliseconds (0–3600000).
-hide_timeout_ms = 10000
+hide_timeout_ms = 0
 
 # ==============================================================================
 

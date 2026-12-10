@@ -1,5 +1,11 @@
 # Purpose: compositor transition and drag-physics animation.
 
+# Include the live cursor effect in screencopy/image-copy frames. Umbriel then
+# captures the already-rendered cursor pass instead of running a second
+# capture-role simulation for this persistent cursor effect.
+[effects]
+in_capture = true
+
 # Animation
 
 [animation]
