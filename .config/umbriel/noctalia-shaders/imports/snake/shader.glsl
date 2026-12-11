@@ -20,8 +20,15 @@ const float MARKER_STATUS_BASE = 0.020;
 const float MARKER_STATUS_STEP = 0.020;
 const float STATE_MIN = 0.08;
 const float STATE_RANGE = 0.84;
-const float BODY_STATE_TAG_BASE = 0.20;
-const float BODY_STATE_TAG_STEP = 0.15;
+const int DEFAULT_SEGMENTS = 5;
+const int MAX_SEGMENTS = 20;
+const float STATE_MARGIN_CELLS = 20.0;
+const float LIFE_TAG_BASE = 0.15;
+const float LIFE_TAG_STEP = 0.30;
+const int LIFE_NORMAL = 0;
+const int LIFE_EXITING = 1;
+const int LIFE_WAITING = 2;
+const float EXIT_DELAY_STEPS = 30.0;
 
 float snake_hash(float value) {
     return fract(sin(value * 12.9898 + 78.233) * 43758.5453);
@@ -41,14 +48,14 @@ vec2 snake_cell_uv(vec2 cell, vec2 size) {
 }
 
 vec3 snake_body_colour(float segment) {
-    float shade = (segment - 1.0) / 4.0;
-    return mix(vec3(0.34, 1.00, 0.22), vec3(0.03, 0.38, 0.08), shade);
+    // Every body segment uses the same green shade; only the head is darker.
+    return vec3(0.12, 0.78, 0.16);
 }
 
 vec3 snake_head_colour(float phaseCode) {
-    // A barely visible blue-channel code identifies the last applied step.
-    return snake_body_colour(1.0)
-        + vec3(0.0, 0.0, 0.025 + phaseCode * 0.004);
+    // A dark green head with a tiny blue code for the simulation step.
+    return vec3(0.02, 0.32, 0.05)
+        + vec3(0.0, 0.0, 0.015 + phaseCode * 0.004);
 }
 
 vec4 snake_marker_colour(float phaseCode, bool stateValid) {
@@ -65,29 +72,97 @@ vec4 snake_marker_colour(float phaseCode, bool stateValid) {
 }
 
 vec2 snake_body_state_uv(float segment, vec2 size) {
-    // x=3..7 on the first row; x=0..2 remain marker, idle, and food state.
+    // x=3..12 on the first row; each register stores two segments as RGBA.
     return (vec2(2.5 + segment, 0.5)) / size;
 }
 
-vec4 snake_body_state_colour(vec2 cell, float segment, vec2 board) {
+vec2 snake_encode_body_cell(vec2 cell, bool valid, vec2 board) {
+    if (!valid) return vec2(0.0);
+    vec2 stateBoard = board + vec2(2.0 * STATE_MARGIN_CELLS);
+    return (cell + vec2(STATE_MARGIN_CELLS + 0.5)) / stateBoard;
+}
+
+vec4 snake_body_state_colour(
+    vec2 firstCell,
+    bool firstValid,
+    vec2 secondCell,
+    bool secondValid,
+    vec2 board
+) {
     return vec4(
-        (cell.x + 0.5) / board.x,
-        (cell.y + 0.5) / board.y,
-        BODY_STATE_TAG_BASE + segment * BODY_STATE_TAG_STEP,
+        snake_encode_body_cell(firstCell, firstValid, board),
+        snake_encode_body_cell(secondCell, secondValid, board)
+    );
+}
+
+vec4 snake_body_state_empty() {
+    return vec4(0.0, 0.0, 0.0, 1.0);
+}
+
+bool snake_body_state_valid(vec4 state, bool second) {
+    vec2 encoded = second ? state.ba : state.rg;
+    return encoded.x > 0.001 && encoded.y > 0.001;
+}
+
+vec2 snake_decode_body_state(vec4 state, vec2 board) {
+    vec2 stateBoard = board + vec2(2.0 * STATE_MARGIN_CELLS);
+    return clamp(
+        floor(state.rg * stateBoard - vec2(STATE_MARGIN_CELLS)),
+        vec2(-STATE_MARGIN_CELLS),
+        board - vec2(1.0) + vec2(STATE_MARGIN_CELLS)
+    );
+}
+
+vec2 snake_decode_body_pair(vec4 state, bool second, vec2 board) {
+    vec2 stateBoard = board + vec2(2.0 * STATE_MARGIN_CELLS);
+    vec2 encoded = second ? state.ba : state.rg;
+    return clamp(
+        floor(encoded * stateBoard - vec2(STATE_MARGIN_CELLS)),
+        vec2(-STATE_MARGIN_CELLS),
+        board - vec2(1.0) + vec2(STATE_MARGIN_CELLS)
+    );
+}
+
+vec2 snake_life_state_uv(vec2 size) {
+    return vec2(13.5, 0.5) / size;
+}
+
+float snake_direction_code(vec2 direction) {
+    if (direction.x > 0.5) return 0.15;
+    if (direction.x < -0.5) return 0.35;
+    if (direction.y > 0.5) return 0.55;
+    return 0.75;
+}
+
+vec2 snake_decode_direction(float code) {
+    if (code < 0.25) return vec2(1.0, 0.0);
+    if (code < 0.45) return vec2(-1.0, 0.0);
+    if (code < 0.65) return vec2(0.0, 1.0);
+    return vec2(0.0, -1.0);
+}
+
+vec4 snake_life_state_colour(int mode, float timer, vec2 direction) {
+    return vec4(
+        LIFE_TAG_BASE + float(mode) * LIFE_TAG_STEP,
+        clamp((timer + 0.5) / (EXIT_DELAY_STEPS + 1.0), 0.0, 1.0),
+        snake_direction_code(direction),
         1.0
     );
 }
 
-bool snake_body_state_valid(vec4 state, float segment) {
-    return abs(state.b - (BODY_STATE_TAG_BASE + segment * BODY_STATE_TAG_STEP)) < 0.06;
+bool snake_life_state_valid(vec4 state) {
+    return state.r >= LIFE_TAG_BASE - 0.08
+        && state.r <= LIFE_TAG_BASE + 2.0 * LIFE_TAG_STEP + 0.08
+        && state.b >= 0.10
+        && state.b <= 0.85;
 }
 
-vec2 snake_decode_body_state(vec4 state, vec2 board) {
-    return clamp(
-        floor(state.rg * board),
-        vec2(0.0),
-        board - vec2(1.0)
-    );
+int snake_decode_life_mode(vec4 state) {
+    return int(clamp(floor((state.r - LIFE_TAG_BASE) / LIFE_TAG_STEP + 0.5), 0.0, 2.0));
+}
+
+float snake_decode_life_timer(vec4 state) {
+    return clamp(floor(state.g * (EXIT_DELAY_STEPS + 1.0)), 0.0, EXIT_DELAY_STEPS);
 }
 
 vec4 snake_idle_state_colour(float idleSteps) {
@@ -157,11 +232,11 @@ float snake_previous_marker(vec2 size) {
     return snake_marker_phase(umbriel_sample_previous(vec2(0.5) / size));
 }
 
-bool snake_body_contains(vec2 cell, vec2 body2, vec2 body3, vec2 body4, vec2 body5) {
-    return snake_same(cell, body2)
-        || snake_same(cell, body3)
-        || snake_same(cell, body4)
-        || snake_same(cell, body5);
+bool snake_body_contains(vec2 cell, vec2 cells[20], int length) {
+    for (int segment = 1; segment < MAX_SEGMENTS; ++segment) {
+        if (segment < length && snake_same(cell, cells[segment])) return true;
+    }
+    return false;
 }
 
 vec2 snake_previous_direction(vec2 head, vec2 neck) {
@@ -194,19 +269,15 @@ vec2 snake_food_candidate(float seed, float index, vec2 board) {
 vec2 snake_food_target(
     float seed,
     vec2 board,
-    vec2 body1,
-    vec2 body2,
-    vec2 body3,
-    vec2 body4,
-    vec2 body5
+    vec2 cells[20],
+    int length
 ) {
     for (int i = 0; i < 32; ++i) {
         vec2 candidate = snake_food_candidate(seed, float(i), board);
-        bool occupied = snake_same(candidate, body1)
-            || snake_same(candidate, body2)
-            || snake_same(candidate, body3)
-            || snake_same(candidate, body4)
-            || snake_same(candidate, body5);
+        bool occupied = false;
+        for (int segment = 0; segment < MAX_SEGMENTS; ++segment) {
+            if (segment < length && snake_same(candidate, cells[segment])) occupied = true;
+        }
         if (!occupied) return candidate;
     }
     return vec2(0.0);
@@ -217,10 +288,8 @@ vec2 snake_next_direction(
     vec2 target,
     vec2 previousDirection,
     vec2 board,
-    vec2 body2,
-    vec2 body3,
-    vec2 body4,
-    vec2 body5,
+    vec2 cells[20],
+    int length,
     float stepId
 ) {
     bool atTarget = snake_same(head, target);
@@ -240,7 +309,7 @@ vec2 snake_next_direction(
         vec2 direction = directions[i];
         if (snake_same(direction, -previousDirection)) continue;
         vec2 next = head + direction;
-        if (snake_inside(next, board) && !snake_body_contains(next, body2, body3, body4, body5)) {
+        if (snake_inside(next, board) && !snake_body_contains(next, cells, length)) {
             validCount++;
         }
     }
@@ -253,7 +322,7 @@ vec2 snake_next_direction(
             vec2 direction = directions[i];
             if (snake_same(direction, -previousDirection)) continue;
             vec2 next = head + direction;
-            if (snake_inside(next, board) && !snake_body_contains(next, body2, body3, body4, body5)) {
+            if (snake_inside(next, board) && !snake_body_contains(next, cells, length)) {
                 if (seen == randomIndex) return direction;
                 seen++;
             }
@@ -281,7 +350,7 @@ vec2 snake_next_direction(
         vec2 direction = candidates[i];
         if (snake_same(direction, -previousDirection)) continue;
         vec2 next = head + direction;
-        if (snake_inside(next, board) && !snake_body_contains(next, body2, body3, body4, body5)) {
+        if (snake_inside(next, board) && !snake_body_contains(next, cells, length)) {
             return direction;
         }
     }
@@ -297,12 +366,68 @@ vec2 snake_spawn_head(float seed, vec2 board, vec2 direction) {
     float x = floor(snake_hash(seed + 1.17) * board.x);
     float y = floor(snake_hash(seed + 8.43) * board.y);
     if (direction.x > 0.5) x = 4.0 + floor(snake_hash(seed + 12.0) * max(board.x - 4.0, 1.0));
+    if (direction.x < -0.5) x = floor(snake_hash(seed + 13.0) * max(board.x - 4.0, 1.0));
     if (direction.y > 0.5) y = 4.0 + floor(snake_hash(seed + 18.0) * max(board.y - 4.0, 1.0));
+    if (direction.y < -0.5) y = floor(snake_hash(seed + 19.0) * max(board.y - 4.0, 1.0));
     return clamp(vec2(x, y), vec2(0.0), board - vec2(1.0));
 }
 
-bool snake_spawn_segment(vec2 cell, vec2 head, vec2 direction, float segment) {
-    return snake_same(cell, head - direction * (segment - 1.0));
+vec2 snake_spawn_edge_direction(float seed) {
+    float side = floor(snake_hash(seed + 501.0) * 4.0);
+    if (side < 1.0) return vec2(1.0, 0.0);
+    if (side < 2.0) return vec2(-1.0, 0.0);
+    if (side < 3.0) return vec2(0.0, 1.0);
+    return vec2(0.0, -1.0);
+}
+
+vec2 snake_spawn_edge_head(float seed, vec2 board, vec2 direction) {
+    float x = floor(snake_hash(seed + 511.0) * board.x);
+    float y = floor(snake_hash(seed + 519.0) * board.y);
+    if (direction.x > 0.5) x = 0.0;
+    if (direction.x < -0.5) x = board.x - 1.0;
+    if (direction.y > 0.5) y = 0.0;
+    if (direction.y < -0.5) y = board.y - 1.0;
+    return clamp(vec2(x, y), vec2(0.0), board - vec2(1.0));
+}
+
+vec2 snake_exit_direction(
+    vec2 head,
+    vec2 previousDirection,
+    vec2 board,
+    vec2 cells[20],
+    int length
+) {
+    vec2 directions[4];
+    directions[0] = vec2(1.0, 0.0);
+    directions[1] = vec2(-1.0, 0.0);
+    directions[2] = vec2(0.0, 1.0);
+    directions[3] = vec2(0.0, -1.0);
+    float bestDistance = 1000000.0;
+    vec2 bestDirection = previousDirection;
+    for (int i = 0; i < 4; ++i) {
+        if (snake_same(directions[i], -previousDirection)) continue;
+        vec2 next = head + directions[i];
+        if (snake_inside(next, board) && snake_body_contains(next, cells, length)) continue;
+        float distanceToSide = directions[i].x > 0.5
+            ? board.x - 1.0 - head.x
+            : directions[i].x < -0.5
+                ? head.x
+                : directions[i].y > 0.5
+                    ? board.y - 1.0 - head.y
+                    : head.y;
+        if (distanceToSide < bestDistance) {
+            bestDistance = distanceToSide;
+            bestDirection = directions[i];
+        }
+    }
+    return bestDistance < 1000000.0 ? bestDirection : previousDirection;
+}
+
+bool snake_all_outside(vec2 cells[20], int length, vec2 board) {
+    for (int segment = 0; segment < MAX_SEGMENTS; ++segment) {
+        if (segment < length && snake_inside(cells[segment], board)) return false;
+    }
+    return true;
 }
 
 vec4 snake_paint(vec4 source, vec2 pixel, vec2 cell, float segment, float phaseCode) {
@@ -338,32 +463,103 @@ vec4 cursor(vec2 uv) {
     bool sourceMarker = snake_marker_signature(umbriel_sample(vec2(0.5) / size));
     bool suppressDuplicate = sourceMarker;
 
-    vec2 previousCells[5];
-    vec2 sourceCells[5];
-    bool previousStateValid = snake_marker_state_valid(previousMarker);
-    for (int segment = 1; segment <= 5; ++segment) {
-        vec4 state = umbriel_sample_previous(snake_body_state_uv(float(segment), size));
-        if (!snake_body_state_valid(state, float(segment))) previousStateValid = false;
-        previousCells[segment - 1] = snake_decode_body_state(state, board);
+    vec2 previousCells[MAX_SEGMENTS];
+    vec2 sourceCells[MAX_SEGMENTS];
+    vec2 currentCells[MAX_SEGMENTS];
+    for (int segment = 0; segment < MAX_SEGMENTS; ++segment) {
+        previousCells[segment] = vec2(0.0);
+        sourceCells[segment] = vec2(0.0);
+        currentCells[segment] = vec2(0.0);
     }
-    bool hasPreviousState = previousCode >= 0.0 && previousStateValid;
+
+    vec4 previousLife = umbriel_sample_previous(snake_life_state_uv(size));
+    bool previousLifeValid = snake_life_state_valid(previousLife);
+    int previousMode = previousLifeValid ? snake_decode_life_mode(previousLife) : LIFE_NORMAL;
+    float previousTimer = previousLifeValid ? snake_decode_life_timer(previousLife) : 0.0;
+    vec2 previousDirection = previousLifeValid ? snake_decode_direction(previousLife.b) : vec2(1.0, 0.0);
+    bool previousBodyValid = true;
+    bool previousBodyGap = false;
+    int previousLength = 0;
+    for (int pair = 0; pair < MAX_SEGMENTS / 2; ++pair) {
+        vec4 state = umbriel_sample_previous(snake_body_state_uv(float(pair + 1), size));
+        bool firstValid = snake_body_state_valid(state, false);
+        bool secondValid = snake_body_state_valid(state, true);
+        if (firstValid && !previousBodyGap) {
+            previousCells[2 * pair] = snake_decode_body_pair(state, false, board);
+            previousLength++;
+        } else if (firstValid) {
+            previousBodyValid = false;
+        } else {
+            previousBodyGap = true;
+        }
+        if (secondValid && !previousBodyGap) {
+            previousCells[2 * pair + 1] = snake_decode_body_pair(state, true, board);
+            previousLength++;
+        } else if (secondValid) {
+            previousBodyValid = false;
+        } else {
+            previousBodyGap = true;
+        }
+    }
+    bool previousShapeValid = previousCode >= 0.0
+        && snake_marker_state_valid(previousMarker)
+        && previousLifeValid
+        && previousBodyValid
+        && ((previousMode == LIFE_WAITING && previousLength == 0)
+            || (previousMode != LIFE_WAITING && previousLength >= DEFAULT_SEGMENTS));
 
     // A second in-place cursor pass sees the first pass's marker and state
     // registers in its incoming texture. Adopt those saved coordinates and
     // leave that first pass untouched instead of advancing a second snake.
     bool sourceStateValid = sourceMarker;
+    int sourceMode = LIFE_NORMAL;
+    float sourceTimer = 0.0;
+    vec2 sourceDirection = vec2(1.0, 0.0);
+    int sourceLength = 0;
     if (sourceMarker) {
-        for (int segment = 1; segment <= 5; ++segment) {
-            vec4 state = umbriel_sample(snake_body_state_uv(float(segment), size));
-            if (!snake_body_state_valid(state, float(segment))) sourceStateValid = false;
-            sourceCells[segment - 1] = snake_decode_body_state(state, board);
+        vec4 life = umbriel_sample(snake_life_state_uv(size));
+        sourceStateValid = snake_life_state_valid(life);
+        sourceMode = sourceStateValid ? snake_decode_life_mode(life) : LIFE_NORMAL;
+        sourceTimer = sourceStateValid ? snake_decode_life_timer(life) : 0.0;
+        sourceDirection = sourceStateValid ? snake_decode_direction(life.b) : vec2(1.0, 0.0);
+        bool sourceBodyGap = false;
+        bool sourceBodyValid = true;
+        for (int pair = 0; pair < MAX_SEGMENTS / 2; ++pair) {
+            vec4 state = umbriel_sample(snake_body_state_uv(float(pair + 1), size));
+            bool firstValid = snake_body_state_valid(state, false);
+            bool secondValid = snake_body_state_valid(state, true);
+            if (firstValid && !sourceBodyGap) {
+                sourceCells[2 * pair] = snake_decode_body_pair(state, false, board);
+                sourceLength++;
+            } else if (firstValid) {
+                sourceBodyValid = false;
+            } else {
+                sourceBodyGap = true;
+            }
+            if (secondValid && !sourceBodyGap) {
+                sourceCells[2 * pair + 1] = snake_decode_body_pair(state, true, board);
+                sourceLength++;
+            } else if (secondValid) {
+                sourceBodyValid = false;
+            } else {
+                sourceBodyGap = true;
+            }
         }
+        sourceStateValid = sourceStateValid
+            && sourceBodyValid
+            && ((sourceMode == LIFE_WAITING && sourceLength == 0)
+                || (sourceMode != LIFE_WAITING && sourceLength >= DEFAULT_SEGMENTS));
         if (sourceStateValid) {
-            for (int segment = 0; segment < 5; ++segment) previousCells[segment] = sourceCells[segment];
-            hasPreviousState = true;
+            for (int segment = 0; segment < MAX_SEGMENTS; ++segment) previousCells[segment] = sourceCells[segment];
+            previousLength = sourceLength;
+            previousMode = sourceMode;
+            previousTimer = sourceTimer;
+            previousDirection = sourceDirection;
+            previousShapeValid = true;
             previousCode = phaseCode;
         }
     }
+    bool hasPreviousState = previousShapeValid;
     bool advance = !hasPreviousState || abs(previousCode - phaseCode) > 0.5;
 
     float previousIdleSteps = 0.0;
@@ -379,87 +575,161 @@ vec4 cursor(vec2 uv) {
     }
 
     bool pointerMoving = snake_pointer_moving();
+    // Idle state belongs to the cursor, not to the snake lifecycle. Preserve
+    // it while the body is exiting or waiting; only actual pointer motion
+    // resets the counter and food mode.
     float idleSteps = pointerMoving ? 0.0 : previousIdleSteps;
-    if (advance && !pointerMoving) idleSteps = min(previousIdleSteps + 1.0, IDLE_STEP_LIMIT);
+    if (advance && !pointerMoving && previousMode == LIFE_NORMAL) {
+        idleSteps = min(previousIdleSteps + 1.0, IDLE_STEP_LIMIT);
+    }
 
     bool foodActive = !pointerMoving && previousFoodActive;
     vec2 foodTarget = previousFoodTarget;
-    if (!foodActive && !pointerMoving && idleSteps >= IDLE_STEP_LIMIT) {
+    // Do not create or move food while the snake is exiting or waiting. If a
+    // food target already exists, the state above carries it unchanged through
+    // the lifecycle; otherwise the first normal on-screen frame creates it.
+    if (!foodActive
+        && !pointerMoving
+        && previousMode == LIFE_NORMAL
+        && idleSteps >= IDLE_STEP_LIMIT) {
         foodActive = true;
-        foodTarget = snake_food_target(
-            stepId + 313.0,
-            board,
-            previousCells[0],
-            previousCells[1],
-            previousCells[2],
-            previousCells[3],
-            previousCells[4]
-        );
+        foodTarget = snake_food_target(stepId + 313.0, board, previousCells, previousLength);
     }
-    if (foodActive && advance && hasPreviousState && snake_same(previousCells[0], foodTarget)) {
-        foodTarget = snake_food_target(
-            stepId + 977.0,
-            board,
-            previousCells[0],
-            previousCells[1],
-            previousCells[2],
-            previousCells[3],
-            previousCells[4]
-        );
+    bool eatingFood = foodActive
+        && advance
+        && hasPreviousState
+        && previousMode == LIFE_NORMAL
+        && previousLength > 0
+        && snake_same(previousCells[0], foodTarget);
+    if (eatingFood) {
+        foodTarget = snake_food_target(stepId + 977.0, board, previousCells, previousLength);
     }
     vec2 chaseTarget = foodActive ? foodTarget : cursorTarget;
-    bool cursorReached = !foodActive && hasPreviousState && snake_same(previousCells[0], cursorTarget);
+    bool cursorReached = !foodActive
+        && hasPreviousState
+        && previousMode == LIFE_NORMAL
+        && snake_same(previousCells[0], cursorTarget);
 
-    vec2 currentCells[5];
+    int currentLength = 0;
+    int currentMode = previousMode;
+    float currentTimer = previousTimer;
+    vec2 currentDirection = previousDirection;
     bool currentStateValid = false;
     if (suppressDuplicate && sourceStateValid) {
-        for (int segment = 0; segment < 5; ++segment) currentCells[segment] = sourceCells[segment];
+        for (int segment = 0; segment < MAX_SEGMENTS; ++segment) currentCells[segment] = sourceCells[segment];
+        currentLength = sourceLength;
+        currentMode = sourceMode;
+        currentTimer = sourceTimer;
+        currentDirection = sourceDirection;
         currentStateValid = true;
     } else if (suppressDuplicate && hasPreviousState) {
-        for (int segment = 0; segment < 5; ++segment) currentCells[segment] = previousCells[segment];
+        for (int segment = 0; segment < MAX_SEGMENTS; ++segment) currentCells[segment] = previousCells[segment];
+        currentLength = previousLength;
+        currentMode = previousMode;
+        currentTimer = previousTimer;
+        currentDirection = previousDirection;
         currentStateValid = true;
     } else if (!hasPreviousState || (RESPAWN_ON_CURSOR_HIT && cursorReached)) {
         vec2 spawnDirection = snake_spawn_direction(stepId, board);
         vec2 spawnHead = snake_spawn_head(stepId, board, spawnDirection);
-        currentCells[0] = spawnHead;
-        currentCells[1] = spawnHead - spawnDirection;
-        currentCells[2] = spawnHead - spawnDirection * 2.0;
-        currentCells[3] = spawnHead - spawnDirection * 3.0;
-        currentCells[4] = spawnHead - spawnDirection * 4.0;
+        currentDirection = spawnDirection;
+        currentLength = DEFAULT_SEGMENTS;
+        for (int segment = 0; segment < MAX_SEGMENTS; ++segment) {
+            currentCells[segment] = segment < DEFAULT_SEGMENTS
+                ? spawnHead - spawnDirection * float(segment)
+                : vec2(0.0);
+        }
+        currentMode = LIFE_NORMAL;
+        currentTimer = 0.0;
         currentStateValid = true;
     } else if (!advance) {
-        for (int segment = 0; segment < 5; ++segment) currentCells[segment] = previousCells[segment];
+        for (int segment = 0; segment < MAX_SEGMENTS; ++segment) currentCells[segment] = previousCells[segment];
+        currentLength = previousLength;
+        currentMode = previousMode;
+        currentTimer = previousTimer;
+        currentDirection = previousDirection;
+        currentStateValid = true;
+    } else if (previousMode == LIFE_WAITING) {
+        if (previousTimer >= EXIT_DELAY_STEPS) {
+            currentDirection = snake_spawn_edge_direction(stepId);
+            vec2 edgeHead = snake_spawn_edge_head(stepId, board, currentDirection);
+            currentLength = DEFAULT_SEGMENTS;
+            for (int segment = 0; segment < MAX_SEGMENTS; ++segment) {
+                currentCells[segment] = segment < DEFAULT_SEGMENTS
+                    ? edgeHead - currentDirection * float(segment)
+                    : vec2(0.0);
+            }
+            currentMode = LIFE_NORMAL;
+            currentTimer = 0.0;
+        } else {
+            currentLength = 0;
+            currentMode = LIFE_WAITING;
+            currentTimer = min(previousTimer + 1.0, EXIT_DELAY_STEPS);
+        }
+        currentStateValid = true;
+    } else if (previousMode == LIFE_EXITING || previousLength >= MAX_SEGMENTS) {
+        currentLength = MAX_SEGMENTS;
+        currentMode = LIFE_EXITING;
+        currentTimer = 0.0;
+        currentDirection = previousMode == LIFE_EXITING
+            ? previousDirection
+            : snake_exit_direction(
+                previousCells[0],
+                snake_previous_direction(previousCells[0], previousCells[1]),
+                board,
+                previousCells,
+                previousLength
+            );
+        currentCells[0] = previousCells[0] + currentDirection;
+        for (int segment = 1; segment < MAX_SEGMENTS; ++segment) {
+            currentCells[segment] = previousCells[segment - 1];
+        }
+        if (snake_all_outside(currentCells, currentLength, board)) {
+            currentLength = 0;
+            currentMode = LIFE_WAITING;
+            currentTimer = 0.0;
+            for (int segment = 0; segment < MAX_SEGMENTS; ++segment) currentCells[segment] = vec2(0.0);
+        }
         currentStateValid = true;
     } else {
-        vec2 previousDirection = snake_previous_direction(previousCells[0], previousCells[1]);
+        int nextLength = previousLength + (eatingFood && previousLength < MAX_SEGMENTS ? 1 : 0);
         vec2 nextDirection = snake_next_direction(
             previousCells[0],
             chaseTarget,
-            previousDirection,
+            snake_previous_direction(previousCells[0], previousCells[1]),
             board,
-            previousCells[1],
-            previousCells[2],
-            previousCells[3],
-            previousCells[4],
+            previousCells,
+            previousLength,
             stepId
         );
         currentCells[0] = previousCells[0] + nextDirection;
-        currentCells[1] = previousCells[0];
-        currentCells[2] = previousCells[1];
-        currentCells[3] = previousCells[2];
-        currentCells[4] = previousCells[3];
+        for (int segment = 1; segment < MAX_SEGMENTS; ++segment) {
+            currentCells[segment] = segment < nextLength
+                ? previousCells[segment - 1]
+                : vec2(0.0);
+        }
+        currentLength = nextLength;
+        currentMode = LIFE_NORMAL;
+        currentTimer = 0.0;
+        currentDirection = nextDirection;
         currentStateValid = true;
     }
 
     vec4 result = source;
     if (!suppressDuplicate && currentStateValid) {
+        // Food belongs to the cursor idle state, so it remains visible while
+        // the snake is exiting or waiting off-screen.
         if (foodActive && snake_same(cell, foodTarget)) {
             result = snake_paint_food(result, pixel, cell);
         }
-        for (int segment = 1; segment <= 5; ++segment) {
-            if (snake_same(cell, currentCells[segment - 1])) {
-                result = snake_paint(result, pixel, cell, float(segment), phaseCode);
-                break;
+        if (currentMode != LIFE_WAITING) {
+            for (int segment = 0; segment < MAX_SEGMENTS; ++segment) {
+                if (segment < currentLength
+                    && snake_inside(currentCells[segment], board)
+                    && snake_same(cell, currentCells[segment])) {
+                    result = snake_paint(result, pixel, cell, float(segment + 1), phaseCode);
+                    break;
+                }
             }
         }
     }
@@ -474,14 +744,23 @@ vec4 cursor(vec2 uv) {
     if (pixel.x >= 2.0 && pixel.x < 3.0 && pixel.y < 1.0) {
         result = snake_food_state_colour(foodActive, foodTarget, board);
     }
-    for (int segment = 1; segment <= 5; ++segment) {
-        if (pixel.x >= 2.0 + float(segment) && pixel.x < 3.0 + float(segment) && pixel.y < 1.0) {
-            if (currentStateValid) {
-                result = snake_body_state_colour(currentCells[segment - 1], float(segment), board);
-            } else {
-                result = vec4(0.0, 0.0, 0.0, 1.0);
-            }
+    for (int pair = 0; pair < MAX_SEGMENTS / 2; ++pair) {
+        if (pixel.x >= 3.0 + float(pair) && pixel.x < 4.0 + float(pair) && pixel.y < 1.0) {
+            int first = pair * 2;
+            int second = first + 1;
+            result = currentStateValid
+                ? snake_body_state_colour(
+                    currentCells[first], first < currentLength,
+                    currentCells[second], second < currentLength,
+                    board
+                )
+                : snake_body_state_empty();
         }
+    }
+    if (pixel.x >= 13.0 && pixel.x < 14.0 && pixel.y < 1.0) {
+        result = currentStateValid
+            ? snake_life_state_colour(currentMode, currentTimer, currentDirection)
+            : vec4(0.0, 0.0, 0.0, 1.0);
     }
     return result;
 }

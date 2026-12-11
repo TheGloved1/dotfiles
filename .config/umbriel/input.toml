@@ -49,7 +49,7 @@ theme = "BreezeX-RosePine-Linux"
 size = 24
 # Move the cursor with focus changes. Boolean.
 follows_focus = true
-# Keep the cursor visible while typing. Boolean.
+# Hide the cursor visible while typing. Boolean.
 hide_when_typing = false
 # Delay before hiding after typing, in milliseconds (0–3600000).
 hide_timeout_ms = 0

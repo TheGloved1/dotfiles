@@ -21,18 +21,6 @@ workspaces = "dynamic"
 # named inventories. The current floor is four.
 min_workspaces = 4
 
-# Keep the old optional streaming connectors disabled when they are present.
-[output."DP-1"]
-# `enabled` turns this connector on/off; false keeps the optional stream output
-# disabled. Accepted value: boolean.
-enabled = false
-# Preferred/custom mode (`WIDTHxHEIGHT@HZ`) for this output.
-mode = "1920x1080@60"
-# Logical top-left position `[x, y]`.
-position = [1920, 0]
-# Logical output scale, 0.25–4.0.
-scale = 1.0
-
 [output."Virtual-1"]
 # Keep this optional connector disabled; boolean.
 enabled = false
