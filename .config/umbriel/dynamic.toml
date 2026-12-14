@@ -38,6 +38,16 @@ block_capture = true
 match.app_id = "^vortex$"
 block_capture = true
 
+# Exact app-ID regex; keep this window out of screenshots and recordings.
+[[window_rule]]
+match.app_id = "^discord$"
+block_capture = true
+
+# Exact app-ID regex; keep this window out of screenshots and recordings.
+[[window_rule]]
+match.app_id = "^zen$"
+block_capture = true
+
 # Exact app-ID regex; make the matching window fully opaque.
 [[window_rule]]
 match.app_id = "^zen$"
@@ -74,6 +84,8 @@ match.app_id = "^com\\.t3tools\\.T3Code$"
 default_workspace = "4"
 
 # END UMBRIEL DYNAMIC RULES
+
+
 
 
 
