@@ -1,0 +1,71 @@
+/**
+ * @name Noctalia Colors + Discord Defaults
+ * @description Imports Noctalia's generated palette and disables its configurable layout changes.
+ * @author Noctalia + local override
+ * @source /home/gloves/.config/Equicord/themes/noctalia.theme.css
+ *
+ * Noctalia owns the imported file, so palette changes stay synchronized.
+ * The overrides below intentionally keep the color variables from Noctalia
+ * while restoring Discord-like defaults for Midnight's layout options.
+ */
+
+@import url("./noctalia.theme.css");
+
+/* Midnight build defaults that affect panel layout. */
+:root {
+  --custom-guild-list-padding: 0px;
+  --panel-backdrop-filter: none;
+}
+
+/* Restore Discord-like defaults for Noctalia/Midnight's formatting options. */
+body {
+  /* font options */
+  --font: '';
+  --code-font: '';
+  font-weight: 400;
+
+  /* sizes */
+  --gap: 0px;
+  --divider-thickness: 2px;
+  --border-thickness: 0px;
+
+  /* animation/transition options */
+  --animations: on;
+  --list-item-transition: 0.2s ease;
+  --dms-icon-svg-transition: 0.4s ease;
+  --border-hover-transition: 0.2s ease;
+
+  /* top bar */
+  --top-bar-height: 36px;
+  --top-bar-button-position: off;
+  --top-bar-title-position: off;
+  --subtle-top-bar-title: off;
+
+  /* window controls */
+  --custom-window-controls: off;
+  --window-control-size: 14px;
+
+  /* DMs button */
+  --custom-dms-icon: off;
+  --dms-icon-svg-size: 90%;
+  --dms-icon-color-before: var(--icon-subtle);
+  --dms-icon-color-after: var(--white);
+  --custom-dms-background: off;
+  --dms-background-image-size: cover;
+
+  /* background image */
+  --background-image: off;
+
+  /* transparency/blur */
+  --transparency-tweaks: off;
+  --remove-bg-layer: off;
+  --panel-blur: off;
+  --blur-amount: 12px;
+
+  /* chatbar */
+  --custom-chatbar: off;
+  --chatbar-height: 47px;
+
+  /* user panel */
+  --small-user-panel: off;
+}
