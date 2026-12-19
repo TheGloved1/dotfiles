@@ -16,6 +16,7 @@ files = [
     "input.toml",
     "layout.toml",
     "animation.toml",
+    "shaders/capture-blocked/effect.toml",
     "rules.toml",
     "keybinds.toml",
     "dynamic.toml",

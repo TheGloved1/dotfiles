@@ -1,0 +1,12 @@
+[effects.preset.capture-blocked]
+kind = "border"
+shader = "shader.glsl"
+palette = false
+animated = true
+padding = 8
+speed = 0.7
+
+[effects.preset.capture-blocked.light]
+spread = 12
+intensity = 0.45
+threshold = 0.55

@@ -43,6 +43,8 @@ corner_radius = 12
 blur = true
 # Also blur descendant popups. Boolean.
 blur_popups = true
+# Default scrolling extent for tiled windows. Range: 0.0–4.0.
+default_scrolling_extent = 0.5
 
 # All Noctalia windows use the `dev.noctalia.*` app-ID namespace.
 [[window_rule]]
@@ -165,4 +167,12 @@ shadow = true
 match.is_alone = true
 # Give the lone scrolling column the full viewport; accepted range is 0.1–4.0.
 default_scrolling_extent = 1.0
+
+# Kitty should not open in a compositor-maximized state. This overrides any
+# maximize request/default while leaving its ordinary scrolling extent rules
+# intact.
+[[window_rule]]
+match.app_id = '^kitty$'
+default_maximize = false
+default_maximize_to_edges = false
 
