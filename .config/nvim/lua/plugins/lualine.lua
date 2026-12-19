@@ -1,14 +1,14 @@
 return {
   "nvim-lualine/lualine.nvim",
   opts = function()
-    -- Build a transparent variant of rose-pine for lualine:
-    -- keep Normal opaque (#191724) but make the statusline's center bg
+    -- Build a transparent variant of the active LazyVim colorscheme for lualine.
+    -- Keep the colorscheme's mode colors, but make the statusline's center bg
     -- transparent so the rounded outer separators ( / ) show no black corners.
     ---@type table | "auto"
     local theme = "auto"
-    local ok, rose = pcall(require, "lualine.themes.rose-pine")
-    if ok and type(rose) == "table" then
-      theme = vim.deepcopy(rose)
+    local ok, active_theme = pcall(require, "lualine.themes.auto")
+    if ok and type(active_theme) == "table" then
+      theme = vim.deepcopy(active_theme)
       for _, mode in pairs(theme) do
         if type(mode) == "table" and mode.c then
           mode.c.bg = "NONE"

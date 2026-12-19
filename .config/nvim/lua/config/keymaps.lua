@@ -12,6 +12,7 @@ map("n", "<leader>t", function()
 end, { desc = "Toggle terminal below" })
 map("n", "<F2>", vim.lsp.buf.rename, { desc = "Rename symbol" })
 map("n", "<F3>", vim.lsp.buf.code_action, { desc = "Code actions" })
+map("x", "<leader>/", "gc", { remap = true, desc = "Toggle comment" })
 
 -- Quit all with Ctrl+C (normal, visual, operator-pending, terminal modes)
 map({ "n", "v", "o", "t" }, "<C-c>", function()
