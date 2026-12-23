@@ -142,6 +142,11 @@ border_width = 0
 corner_radius = 0
 shadow = false
 
+[[window_rule]]
+match.app_id = '^com.discord.libdiscord$'
+opacity = 0.90
+
+
 # Keep games and Steam windows tiled unless they explicitly request otherwise.
 [[window_rule]]
 # Match either gamescope or a Steam app ID with a regex.
