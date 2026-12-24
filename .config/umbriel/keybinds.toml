@@ -155,6 +155,10 @@
 "Mod+Ctrl+Shift+J" = "workspace-move-down"
 "Mod+Ctrl+Shift+K" = "workspace-move-up"
 
+# Magnifier
+"Mod+Alt+WheelUp" = "zoom-in"
+"Mod+Alt+WheelDown" = "zoom-out"
+
 "Mod+1" = "workspace-switch --index 1"
 "Mod+2" = "workspace-switch --index 2"
 "Mod+3" = "workspace-switch --index 3"
