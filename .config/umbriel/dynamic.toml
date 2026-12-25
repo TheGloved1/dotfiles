@@ -28,19 +28,6 @@ home_output = "HDMI-A-1"
 name = "4"
 home_output = "HDMI-A-1"
 
-# Exact app-ID regex; keep this window out of screenshots and recordings.
-[[window_rule]]
-match.app_id = "^zen$"
-block_capture = true
-
-# Capture-blocked windows keep the native border and gain a thin theme-colored glow.
-[[window_rule]]
-match.app_id = "^zen$"
-border_effect = "capture-blocked"
-border_effect_unfocused = true
-border_color_unfocused = "#41484CFF"
-border_width = 1
-
 # Exact app-ID regex; make the matching window fully opaque.
 [[window_rule]]
 match.app_id = "^discord$"
@@ -62,6 +49,9 @@ match.app_id = "^steam_app_3513350$"
 opacity = 1.0
 
 # END UMBRIEL DYNAMIC RULES
+
+
+
 
 
 
