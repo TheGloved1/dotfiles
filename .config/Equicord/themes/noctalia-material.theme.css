@@ -35,51 +35,51 @@
 :root, .theme-dark, .theme-light {
   /* See options at https://github.com/CapnKitten/Material-Discord */
   /* Accent */
-  --accent-hue: 201;
-  --accent-saturation: 63%;
-  --accent-lightness: 76%;
-  --accent-text-color: #003548;
+  --accent-hue: 4;
+  --accent-saturation: 100%;
+  --accent-lightness: 83%;
+  --accent-text-color: #68000a;
 
   /* App */
-  --app-bg: #111415;
-  --main-color: #111415;
-  --main-alt: #111415;
-  --server-color: #111415;
-  --status-picker-color: #1d2022;
-  --sidebar-panel-color: #1d2022;
-  --chat-color: #111415;
-  --tooltip-color: #111415;
-  --tooltip-text-color: #e2e2e4;
+  --app-bg: #1e100e;
+  --main-color: #1e100e;
+  --main-alt: #1e100e;
+  --server-color: #1e100e;
+  --status-picker-color: #2c1c1a;
+  --sidebar-panel-color: #2c1c1a;
+  --chat-color: #1e100e;
+  --tooltip-color: #1e100e;
+  --tooltip-text-color: #f9dcd9;
 
   /* Message */
-  --message-color: #1d2022;
+  --message-color: #2c1c1a;
   --message-color-hover: hsl(
     var(--accent-hue),
     calc(var(--accent-saturation) * var(--saturation-modifier) * var(--saturation-factor)),
     calc(var(--accent-lightness) * var(--lightness-modifier) * var(--ui-darkness-modifier) * 4)
   ) !important;
-  --message-color-alt: #21333c;
-  --attachment-color: #003548;
-  --main-textarea-color: #9ccde9;
-  --main-textarea-button-color: #003548;
-  --main-textarea-color-alt: #b6c9d6;
-  --main-textarea-border: #1d2022;
+  --message-color-alt: #611112;
+  --attachment-color: #68000a;
+  --main-textarea-color: #ffb3ad;
+  --main-textarea-button-color: #68000a;
+  --main-textarea-color-alt: #ffb3ad;
+  --main-textarea-border: #2c1c1a;
 
   /* Card */
-  --card-color-filled: #1d2022;
-  --card-color-hover: #31647d;
-  --card-color-active: #31647d;
-  --card-color-alt: #3a4b56;
-  --card-color-alt-hover: #b6c9d6;
-  --card-border-color: #1d2022;
-  --card-header-text-color: #e2e2e4;
+  --card-color-filled: #2c1c1a;
+  --card-color-hover: #b91b23;
+  --card-color-active: #b91b23;
+  --card-color-alt: #802826;
+  --card-color-alt-hover: #ffb3ad;
+  --card-border-color: #2c1c1a;
+  --card-header-text-color: #f9dcd9;
 
   /* Slider & Switch */
-  --switch-knob-color: #1d2022;
-  --switch-slider-color: #111415;
+  --switch-knob-color: #2c1c1a;
+  --switch-slider-color: #1e100e;
 
   /* Input */
-  --input-text-color: #e2e2e4;
+  --input-text-color: #f9dcd9;
 
   /* Misc */
   --app-watermark-one: "Noctalia";
@@ -98,31 +98,31 @@
    theme. Map them to the palette and blend the syntax hues toward the surface
    text color so both light and dark palettes stay readable. */
 body {
-  --text-code: #e2e2e4 !important;
-  --text-code-variable: #e2e2e4 !important;
-  --text-code-operator: color-mix(in srgb, #c1c7cd 80%, #003548) !important;
-  --text-code-comment: color-mix(in srgb, #c1c7cd 80%, #003548) !important;
-  --text-code-keyword: color-mix(in srgb, #9ccde9 75%, #e2e2e4) !important;
-  --text-code-section: color-mix(in srgb, #9ccde9 75%, #e2e2e4) !important;
-  --text-code-link: color-mix(in srgb, #9ccde9 75%, #e2e2e4) !important;
-  --text-code-bullet: color-mix(in srgb, #9ccde9 75%, #e2e2e4) !important;
-  --text-code-title: color-mix(in srgb, #b6c9d6 75%, #e2e2e4) !important;
-  --text-code-type: color-mix(in srgb, hsl(267deg, 83%, 75%) 36%, #e2e2e4) !important;
-  --text-code-string: color-mix(in srgb, hsl(105deg, 48%, 67%) 36%, #e2e2e4) !important;
-  --text-code-regexp: color-mix(in srgb, hsl(105deg, 48%, 67%) 36%, #e2e2e4) !important;
-  --text-code-addition: color-mix(in srgb, hsl(105deg, 48%, 67%) 36%, #e2e2e4) !important;
-  --text-code-number: color-mix(in srgb, hsl(40deg, 70%, 73%) 36%, #e2e2e4) !important;
-  --text-code-builtin: color-mix(in srgb, hsl(40deg, 70%, 73%) 36%, #e2e2e4) !important;
-  --text-code-decorator: color-mix(in srgb, hsl(40deg, 70%, 73%) 36%, #e2e2e4) !important;
-  --text-code-attribute: color-mix(in srgb, hsl(199deg, 66%, 64%) 36%, #e2e2e4) !important;
-  --text-code-property: color-mix(in srgb, hsl(199deg, 66%, 64%) 36%, #e2e2e4) !important;
-  --text-code-namespace: color-mix(in srgb, hsl(199deg, 66%, 64%) 36%, #e2e2e4) !important;
-  --text-code-tag: color-mix(in srgb, hsl(351deg, 74%, 68%) 36%, #e2e2e4) !important;
-  --text-code-error: color-mix(in srgb, hsl(351deg, 74%, 68%) 36%, #e2e2e4) !important;
-  --text-code-deletion: color-mix(in srgb, hsl(351deg, 74%, 68%) 36%, #e2e2e4) !important;
-  --text-code-escape: color-mix(in srgb, hsl(267deg, 83%, 75%) 36%, #e2e2e4) !important;
+  --text-code: #f9dcd9 !important;
+  --text-code-variable: #f9dcd9 !important;
+  --text-code-operator: color-mix(in srgb, #e4beba 80%, #68000a) !important;
+  --text-code-comment: color-mix(in srgb, #e4beba 80%, #68000a) !important;
+  --text-code-keyword: color-mix(in srgb, #ffb3ad 75%, #f9dcd9) !important;
+  --text-code-section: color-mix(in srgb, #ffb3ad 75%, #f9dcd9) !important;
+  --text-code-link: color-mix(in srgb, #ffb3ad 75%, #f9dcd9) !important;
+  --text-code-bullet: color-mix(in srgb, #ffb3ad 75%, #f9dcd9) !important;
+  --text-code-title: color-mix(in srgb, #ffb3ad 75%, #f9dcd9) !important;
+  --text-code-type: color-mix(in srgb, hsl(267deg, 83%, 75%) 36%, #f9dcd9) !important;
+  --text-code-string: color-mix(in srgb, hsl(105deg, 48%, 67%) 36%, #f9dcd9) !important;
+  --text-code-regexp: color-mix(in srgb, hsl(105deg, 48%, 67%) 36%, #f9dcd9) !important;
+  --text-code-addition: color-mix(in srgb, hsl(105deg, 48%, 67%) 36%, #f9dcd9) !important;
+  --text-code-number: color-mix(in srgb, hsl(40deg, 70%, 73%) 36%, #f9dcd9) !important;
+  --text-code-builtin: color-mix(in srgb, hsl(40deg, 70%, 73%) 36%, #f9dcd9) !important;
+  --text-code-decorator: color-mix(in srgb, hsl(40deg, 70%, 73%) 36%, #f9dcd9) !important;
+  --text-code-attribute: color-mix(in srgb, hsl(199deg, 66%, 64%) 36%, #f9dcd9) !important;
+  --text-code-property: color-mix(in srgb, hsl(199deg, 66%, 64%) 36%, #f9dcd9) !important;
+  --text-code-namespace: color-mix(in srgb, hsl(199deg, 66%, 64%) 36%, #f9dcd9) !important;
+  --text-code-tag: color-mix(in srgb, hsl(351deg, 74%, 68%) 36%, #f9dcd9) !important;
+  --text-code-error: color-mix(in srgb, hsl(351deg, 74%, 68%) 36%, #f9dcd9) !important;
+  --text-code-deletion: color-mix(in srgb, hsl(351deg, 74%, 68%) 36%, #f9dcd9) !important;
+  --text-code-escape: color-mix(in srgb, hsl(267deg, 83%, 75%) 36%, #f9dcd9) !important;
 }
 
 [class*="codeBlockLang"] {
-  color: color-mix(in srgb, hsl(105deg, 48%, 67%) 36%, #e2e2e4) !important;
+  color: color-mix(in srgb, hsl(105deg, 48%, 67%) 36%, #f9dcd9) !important;
 }
