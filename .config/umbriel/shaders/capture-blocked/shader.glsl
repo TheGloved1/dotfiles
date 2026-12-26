@@ -8,7 +8,7 @@ vec4 border(vec2 uv) {
   float glow = exp(-distance_from_edge / 4.0) * (0.55 + 0.45 * wave);
   vec4 native = umbriel_sample(uv);
   // Generated from [colors.border].unfocused in noctalia.toml.
-  const vec4 capture_glow_color = vec4(0.254902, 0.282353, 0.298039, 1.000000);
+  const vec4 capture_glow_color = vec4(0.356863, 0.250980, 0.243137, 1.000000);
   vec4 dark_red = capture_glow_color;
   float outside_ring = 1.0 - ring;
   vec4 red_glow = dark_red * glow * outside_ring;
